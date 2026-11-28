@@ -157,18 +157,7 @@ Tawazon/
 pip install -r requirements.txt
 ```
 
-### 2. المتغيرات البيئية (اختياري - في ملف `.env`):
-لتفعيل إشعارات البريد الإلكتروني لمبادرات الدعم (يعمل النظام بدونها طبيعياً في حال عدم توفرها):
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASS=your_app_password
-SMTP_FROM=wellness@tawazon.ai
-ADMIN_PASSWORD=your_secure_password
-```
-
-### 3. تشغيل خادم الباك إند (FastAPI):
+### 2. تشغيل خادم الباك إند (FastAPI):
 ```bash
 uvicorn backend.main:app --reload
 ```
