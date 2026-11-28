@@ -18,6 +18,7 @@
     <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span> <span class="brand-role">(Admin)</span></a>
     <a href="index.html"        data-i18n="nav_dashboard" class="active">Dashboard</a>
     <a href="employees.html"    data-i18n="nav_employees">Employees</a>
+    <a href="interventions.html" data-i18n="nav_interventions">Support & Interventions</a>
   </div>
   <div class="nav-end">
     <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
@@ -58,9 +59,14 @@
         </p>
       </div>
     </div>
-    <a href="#watchlistSection" style="background:#ef4444; color:#fff; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; text-decoration:none;">
-      Inspect Watchlist &darr;
-    </a>
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <a href="interventions.html" style="background:#b91c1c; color:#fff; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem;">
+        <span>🤝</span> <span data-i18n="interv_urgent_btn">Initiate Intervention →</span>
+      </a>
+      <a href="#watchlistSection" style="background:#ef4444; color:#fff; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; text-decoration:none;">
+        Inspect Watchlist ↓
+      </a>
+    </div>
   </div>
 
   <!-- Primary Risk Level KPIs -->

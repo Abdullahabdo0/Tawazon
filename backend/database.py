@@ -87,6 +87,21 @@ class Assessment(Base):
     user = relationship("User", back_populates="assessments")
 
 
+class BurnoutRequest(Base):
+    __tablename__ = "burnout_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    employee_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    hr_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    request_type = Column(String(50), nullable=False)  # "leave", "reduce_hours", "break"
+    details = Column(Text, nullable=True)
+    status = Column(String(20), default="pending")  # "pending", "accepted"
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    employee = relationship("User", foreign_keys=[employee_id])
+    hr = relationship("User", foreign_keys=[hr_id])
+
+
 # ── DB Initialization & Seed ──────────────────────────────────────────────────
 def init_db():
     Base.metadata.create_all(bind=engine)

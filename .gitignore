@@ -7,6 +7,7 @@ __pycache__/
 *.db
 *.sqlite3
 *.sqlite
+*.bak
 
 # Environment variables & secrets
 .env

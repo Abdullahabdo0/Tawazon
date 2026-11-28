@@ -44,7 +44,11 @@ from sqlalchemy.orm import Session
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
-from database import init_db, SessionLocal, User, Assessment, hash_password, verify_password
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+from database import init_db, SessionLocal, User, Assessment, BurnoutRequest, hash_password, verify_password
 from risk import compute_risk
 from explain import get_top_reasons
 
@@ -259,6 +263,30 @@ class StatsResponse(BaseModel):
     low_metrics: dict = {}
     med_metrics: dict = {}
     high_metrics: dict = {}
+
+
+class BurnoutRequestCreate(BaseModel):
+    employee_id: int
+    hr_id: int
+    request_type: str = Field(..., description="leave | reduce_hours | break")
+    details: Optional[str] = Field(None, max_length=1000)
+
+
+class BurnoutRequestResponse(BaseModel):
+    id: int
+    employee_id: int
+    employee_name: str
+    employee_code: str
+    hr_id: int
+    hr_name: str
+    request_type: str
+    details: Optional[str] = None
+    status: str
+    created_at: str
+
+
+class BurnoutRequestAccept(BaseModel):
+    employee_id: Optional[int] = None
 
 
 NUMERIC_FEATURES = [
@@ -785,6 +813,210 @@ def get_stats(db: Session = Depends(get_db)):
         low_metrics={"avg_hours": avg_val(level_buckets["Low"]["hours"]), "avg_ot": avg_val(level_buckets["Low"]["ot"]), "avg_tasks": avg_val(level_buckets["Low"]["tasks"])},
         med_metrics={"avg_hours": avg_val(level_buckets["Medium"]["hours"]), "avg_ot": avg_val(level_buckets["Medium"]["ot"]), "avg_tasks": avg_val(level_buckets["Medium"]["tasks"])},
         high_metrics={"avg_hours": avg_val(level_buckets["High"]["hours"]), "avg_ot": avg_val(level_buckets["High"]["ot"]), "avg_tasks": avg_val(level_buckets["High"]["tasks"])},
+    )
+
+
+def _send_intervention_email(recipient_email: Optional[str], employee_name: str, request_type: str, details: Optional[str]):
+    """Sends an intervention notification email if SMTP is configured. Fault-tolerant (never raises)."""
+    smtp_host = os.getenv("SMTP_HOST")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER")
+    smtp_pass = os.getenv("SMTP_PASS")
+    sender_email = os.getenv("SMTP_FROM", smtp_user or "notifications@tawazon.ai")
+
+    if not smtp_host or not smtp_user or not recipient_email:
+        print(f"[Email Notification] SMTP not configured or recipient email missing ({recipient_email}). Skipped.")
+        return
+
+    try:
+        type_labels = {
+            "leave": "Take Leave / إجازة رسمية",
+            "reduce_hours": "Reduce Working Hours / تخفيف ساعات العمل",
+            "break": "Take a Break & Rest / استراحة واستجمام",
+        }
+        type_display = type_labels.get(request_type, request_type)
+
+        msg = MIMEMultipart()
+        msg["From"] = sender_email
+        msg["To"] = recipient_email
+        msg["Subject"] = f"Tawazon - New Support / Intervention Request: {type_display}"
+
+        body = f"""Dear {employee_name},
+
+You have received a new Workplace Wellness & Support Request from HR:
+
+Request Type: {type_display}
+Details / Instructions: {details or 'No additional notes provided.'}
+
+Please log in to your Tawazon Employee Portal to acknowledge this request.
+
+Best regards,
+Tawazon HR Wellness Team
+"""
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+            server.starttls()
+            if smtp_pass:
+                server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        print(f"[Email Notification] Email sent successfully to {recipient_email}")
+    except Exception as e:
+        print(f"[Email Notification] Warning: Failed to send email to {recipient_email}: {e}")
+
+
+# ── Burnout Intervention Requests Endpoints ─────────────────────────────────
+
+@app.post("/burnout-requests", response_model=BurnoutRequestResponse, tags=["Interventions"])
+def create_burnout_request(req_data: BurnoutRequestCreate, db: Session = Depends(get_db)):
+    # 1. Verify HR Authorization
+    hr_user = db.query(User).filter(User.id == req_data.hr_id).first()
+    if not hr_user or hr_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="غير مصرح: يجب أن تكون مسؤول موارد بشرية لإرسال طلب الدعم والتدخل (Unauthorized: Only HR admin can send requests)"
+        )
+
+    # 2. Verify target employee
+    employee = db.query(User).filter(User.id == req_data.employee_id).first()
+    if not employee:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="الموظف غير موجود (Employee not found)"
+        )
+
+    # 3. Validate request type
+    valid_types = ["leave", "reduce_hours", "break"]
+    if req_data.request_type not in valid_types:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"نوع الطلب غير صالح. الأنواع المتاحة: {', '.join(valid_types)}"
+        )
+
+    # 4. Create request
+    new_request = BurnoutRequest(
+        employee_id=employee.id,
+        hr_id=hr_user.id,
+        request_type=req_data.request_type,
+        details=req_data.details,
+        status="pending",
+        created_at=datetime.utcnow()
+    )
+    db.add(new_request)
+    db.commit()
+    db.refresh(new_request)
+
+    # 5. Fault-tolerant email notification
+    emp_email = getattr(employee, "email", None)
+    _send_intervention_email(emp_email, employee.full_name, req_data.request_type, req_data.details)
+
+    return BurnoutRequestResponse(
+        id=new_request.id,
+        employee_id=employee.id,
+        employee_name=employee.full_name,
+        employee_code=f"EMP{str(employee.id).zfill(4)}",
+        hr_id=hr_user.id,
+        hr_name=hr_user.full_name,
+        request_type=new_request.request_type,
+        details=new_request.details,
+        status=new_request.status,
+        created_at=new_request.created_at.strftime("%Y-%m-%d %H:%M")
+    )
+
+
+@app.get("/burnout-requests/sent/{hr_id}", response_model=List[BurnoutRequestResponse], tags=["Interventions"])
+def get_sent_burnout_requests(hr_id: int, db: Session = Depends(get_db)):
+    hr_user = db.query(User).filter(User.id == hr_id).first()
+    if not hr_user or hr_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="غير مصرح: الوصول متاح لمسؤولي الموارد البشرية فقط"
+        )
+
+    requests = db.query(BurnoutRequest).order_by(BurnoutRequest.created_at.desc()).all()
+    results = []
+    for r in requests:
+        emp = db.query(User).filter(User.id == r.employee_id).first()
+        hr = db.query(User).filter(User.id == r.hr_id).first()
+        results.append(BurnoutRequestResponse(
+            id=r.id,
+            employee_id=r.employee_id,
+            employee_name=emp.full_name if emp else f"ID #{r.employee_id}",
+            employee_code=f"EMP{str(r.employee_id).zfill(4)}",
+            hr_id=r.hr_id,
+            hr_name=hr.full_name if hr else "HR",
+            request_type=r.request_type,
+            details=r.details,
+            status=r.status,
+            created_at=r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else ""
+        ))
+    return results
+
+
+@app.get("/burnout-requests/employee/{employee_id}", response_model=List[BurnoutRequestResponse], tags=["Interventions"])
+def get_employee_burnout_requests(employee_id: int, db: Session = Depends(get_db)):
+    emp = db.query(User).filter(User.id == employee_id).first()
+    if not emp:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="الموظف غير موجود"
+        )
+
+    requests = db.query(BurnoutRequest).filter(
+        BurnoutRequest.employee_id == employee_id
+    ).order_by(BurnoutRequest.created_at.desc()).all()
+
+    results = []
+    for r in requests:
+        hr = db.query(User).filter(User.id == r.hr_id).first()
+        results.append(BurnoutRequestResponse(
+            id=r.id,
+            employee_id=r.employee_id,
+            employee_name=emp.full_name,
+            employee_code=f"EMP{str(r.employee_id).zfill(4)}",
+            hr_id=r.hr_id,
+            hr_name=hr.full_name if hr else "HR",
+            request_type=r.request_type,
+            details=r.details,
+            status=r.status,
+            created_at=r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else ""
+        ))
+    return results
+
+
+@app.put("/burnout-requests/{request_id}/accept", response_model=BurnoutRequestResponse, tags=["Interventions"])
+def accept_burnout_request(request_id: int, payload: Optional[BurnoutRequestAccept] = None, db: Session = Depends(get_db)):
+    req = db.query(BurnoutRequest).filter(BurnoutRequest.id == request_id).first()
+    if not req:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="طلب التدخل غير موجود (Request not found)"
+        )
+
+    if payload and payload.employee_id and payload.employee_id != req.employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="غير مصرح: لا يمكنك تأكيد طلب مخصص لموظف آخر"
+        )
+
+    req.status = "accepted"
+    db.commit()
+    db.refresh(req)
+
+    emp = db.query(User).filter(User.id == req.employee_id).first()
+    hr = db.query(User).filter(User.id == req.hr_id).first()
+
+    return BurnoutRequestResponse(
+        id=req.id,
+        employee_id=req.employee_id,
+        employee_name=emp.full_name if emp else f"ID #{req.employee_id}",
+        employee_code=f"EMP{str(req.employee_id).zfill(4)}",
+        hr_id=req.hr_id,
+        hr_name=hr.full_name if hr else "HR",
+        request_type=req.request_type,
+        details=req.details,
+        status=req.status,
+        created_at=req.created_at.strftime("%Y-%m-%d %H:%M") if req.created_at else ""
     )
 
 

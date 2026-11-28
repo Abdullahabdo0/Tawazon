@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tawazon — Support & Interventions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────── -->
+<nav>
+  <div class="nav-start">
+    <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span> <span class="brand-role">(Admin)</span></a>
+    <a href="index.html"           data-i18n="nav_dashboard">Dashboard</a>
+    <a href="employees.html"       data-i18n="nav_employees">Employees</a>
+    <a href="interventions.html"   data-i18n="nav_interventions" class="active">Support & Interventions</a>
+  </div>
+  <div class="nav-end">
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
+    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon">🚪</span> <span>Logout</span></button>
+  </div>
+</nav>
+
+<!-- ── Main Content ───────────────────────────────────────── -->
+<main>
+  <!-- Header Banner -->
+  <div class="exec-header-banner" style="margin-bottom:1.5rem;">
+    <div class="exec-banner-left">
+      <div class="exec-ai-badge">🤝 Tawazon Wellness & Intervention Hub</div>
+      <h1 data-i18n="interv_page_title">Support & Burnout Interventions</h1>
+      <p data-i18n="interv_page_subtitle">Proactively rebalance workload, initiate wellness leaves, and track employee responses in real time</p>
+    </div>
+  </div>
+
+  <!-- Form and Overview Layout -->
+  <div class="interv-layout">
+    <!-- Form Card -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:800; color:var(--text); margin:0;" data-i18n="interv_title">
+            Send Support / Intervention Request
+          </h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:0.2rem;" data-i18n="interv_subtitle">
+            Proactively support employees facing burnout with wellness leaves, hour reductions, or rest breaks
+          </p>
+        </div>
+        <span class="badge" style="background:#eff6ff; color:#1d4ed8; font-weight:700; border:1px solid #bfdbfe; font-size:0.78rem; padding:0.3rem 0.65rem; border-radius:6px;">
+          HR Action
+        </span>
+      </div>
+
+      <form id="interventionForm" onsubmit="handleSendIntervention(event)">
+        <!-- Single Smart Searchable Employee Selector -->
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:0.35rem;" data-i18n="interv_select_or_search">
+            Search or Select Employee *
+          </label>
+          <div class="smart-picker-wrap">
+            <div class="smart-picker-input-wrap">
+              <input type="text" id="employeeSearchInput" class="smart-picker-input" autocomplete="off"
+                     data-i18n-ph="interv_select_or_search_ph"
+                     placeholder="Search by name, username or ID..."
+                     onfocus="openEmployeeDropdown()"
+                     oninput="handleEmployeeFilterInput(this.value)" />
+              <input type="hidden" id="selectedEmployeeId" required />
+              <button type="button" id="clearSelectedEmpBtn" class="smart-picker-clear-btn" onclick="clearSelectedEmployee()" title="Clear selection">✕</button>
+            </div>
+            <div id="employeeDropdownList" class="smart-picker-dropdown" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Compact Selected Employee Summary Card -->
+        <div id="selectedEmpSummary" class="emp-preview-card" style="margin-top:0.5rem; margin-bottom:1rem; padding:0.9rem;">
+          <div style="text-align:center; padding:0.75rem 0.5rem; color:var(--muted); font-size:0.84rem;" data-i18n="interv_summary_select_prompt">
+            Select an employee above to preview their operational metrics and burnout status before initiating support.
+          </div>
+        </div>
+
+        <!-- Intervention Type Selector -->
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:0.35rem;" data-i18n="interv_type_label">
+            Intervention Type *
+          </label>
+          <select id="intervTypeSelect" class="form-control" required
+                  style="width:100%; height:42px; padding:0.55rem 0.8rem; border-radius:8px; border:1px solid var(--border); font-size:0.88rem;">
+            <option value="leave" data-i18n="interv_type_leave">🏖️ Take Leave / Vacation</option>
+            <option value="reduce_hours" data-i18n="interv_type_hours">⏱️ Reduce Working Hours</option>
+            <option value="break" data-i18n="interv_type_break">☕ Take a Break / Rest</option>
+          </select>
+        </div>
+
+        <!-- Details / Message Textarea (starts completely empty) -->
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:0.35rem;" data-i18n="interv_details_label">
+            Supportive Notes & Instructions
+          </label>
+          <textarea id="intervDetailsInput" class="form-control" rows="3"
+                    data-i18n-ph="interv_details_ph"
+                    placeholder="Write custom supportive guidance, specific hours to reduce, leave duration, or reassurance..."
+                    style="width:100%; padding:0.7rem 0.85rem; border-radius:8px; border:1px solid var(--border); font-family:inherit; font-size:0.88rem; line-height:1.5; resize:vertical;"></textarea>
+        </div>
+
+        <!-- Action Row -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <span id="intervStatusMsg" style="font-size:0.88rem; font-weight:700;"></span>
+          <button type="submit" id="btnSendIntervention" class="btn btn-primary"
+                  style="height:42px; padding:0 1.5rem; font-weight:700; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">
+            <span>🚀</span>
+            <span data-i18n="interv_btn_send">Send Support Request</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Sent Requests Log Card -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:800; color:var(--text); margin:0;" data-i18n="interv_log_title">
+            📋 Sent Intervention Requests Log
+          </h2>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:0.2rem;" data-i18n="interv_log_sub">
+            Real-time tracking of intervention requests sent to team members
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <select id="logStatusFilter" class="filter-select" onchange="renderSentTable()" style="height:36px; padding:0.3rem 0.65rem; font-size:0.82rem; border-radius:6px;">
+            <option value="all" data-i18n="interv_filter_all">All Statuses</option>
+            <option value="pending" data-i18n="interv_filter_pending">⏳ Pending</option>
+            <option value="accepted" data-i18n="interv_filter_accepted">✅ Accepted</option>
+          </select>
+          <button type="button" class="btn-action edit" onclick="refreshInterventionsPage()" style="height:36px; padding:0 0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; font-weight:700; border-radius:6px; font-size:0.82rem;">
+            <span>🔄</span>
+            <span data-i18n="refresh">تحديث</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table" style="min-width:100%;">
+          <thead>
+            <tr>
+              <th data-i18n="interv_col_emp">Employee</th>
+              <th data-i18n="interv_col_type">Request Type</th>
+              <th data-i18n="interv_col_details">Notes / Details</th>
+              <th data-i18n="interv_col_status">Status</th>
+              <th data-i18n="interv_col_date">Date Sent</th>
+            </tr>
+          </thead>
+          <tbody id="sentInterventionsTableBody">
+            <tr>
+              <td colspan="5" style="text-align:center; padding:2rem; color:var(--muted);">Loading requests log...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  AUTH.requireAdmin();
+
+  let allEmployees = [];
+  let sentRequests = [];
+  let selectedEmployeeData = null;
+
+  // ── 1. Load Employees & Setup Smart Autocomplete ──────────────
+  async function loadEmployees() {
+    try {
+      const res = await fetch(`${API}/employees`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allEmployees = await res.json();
+
+      // Sort: High risk first, then alphabetically
+      allEmployees.sort((a, b) => {
+        const aHigh = a.level === "High" ? 1 : 0;
+        const bHigh = b.level === "High" ? 1 : 0;
+        if (bHigh !== aHigh) return bHigh - aHigh;
+        return (a.name || "").localeCompare(b.name || "");
+      });
+    } catch (err) {
+      console.warn("Could not load employees for interventions:", err);
+    }
+  }
+
+  function openEmployeeDropdown() {
+    const query = document.getElementById("employeeSearchInput").value.trim();
+    filterAndRenderDropdown(query);
+  }
+
+  function handleEmployeeFilterInput(val) {
+    // If the input value is cleared manually by backspacing, reset selection
+    if (!val.trim()) {
+      document.getElementById("selectedEmployeeId").value = "";
+      document.getElementById("clearSelectedEmpBtn").style.display = "none";
+      renderEmptyPreview();
+    }
+    filterAndRenderDropdown(val);
+  }
+
+  function filterAndRenderDropdown(query) {
+    const dropdown = document.getElementById("employeeDropdownList");
+    if (!dropdown) return;
+
+    const q = (query || "").toLowerCase().trim();
+    let matches = allEmployees;
+
+    if (q) {
+      matches = allEmployees.filter(emp =>
+        (emp.name || "").toLowerCase().includes(q) ||
+        (emp.username || "").toLowerCase().includes(q) ||
+        (emp.employee_id || "").toLowerCase().includes(q)
+      );
+    }
+
+    if (matches.length === 0) {
+      dropdown.innerHTML = `<div class="smart-picker-empty" data-i18n="interv_no_match">${i18n.t("interv_no_match")}</div>`;
+      dropdown.style.display = "block";
+      return;
+    }
+
+    const isAr = i18n.lang() === "ar";
+    dropdown.innerHTML = matches.map(emp => {
+      let riskBadge = `<span style="color:#16a34a; font-weight:700; font-size:0.75rem;">🟢 ${isAr ? "منخفض" : "Low"}</span>`;
+      if (emp.level === "High") {
+        riskBadge = `<span style="color:#dc2626; font-weight:800; font-size:0.75rem;">🔴 ${isAr ? "خطر مرتفع" : "High Risk"} (${emp.risk_score}/100)</span>`;
+      } else if (emp.level === "Medium") {
+        riskBadge = `<span style="color:#d97706; font-weight:700; font-size:0.75rem;">🟡 ${isAr ? "متوسط" : "Medium"}</span>`;
+      }
+
+      return `
+        <div class="smart-picker-item" onclick="selectEmployee(${emp.user_id})">
+          <div>
+            <div class="smart-picker-item-name">${escapeHTML(emp.name)}</div>
+            <div class="smart-picker-item-sub">${escapeHTML(emp.employee_id)} &bull; @${escapeHTML(emp.username)}</div>
+          </div>
+          <div>${riskBadge}</div>
+        </div>
+      `;
+    }).join("");
+
+    dropdown.style.display = "block";
+  }
+
+  function selectEmployee(userId) {
+    const emp = allEmployees.find(e => e.user_id == userId);
+    if (!emp) return;
+
+    selectedEmployeeData = emp;
+    document.getElementById("selectedEmployeeId").value = emp.user_id;
+    document.getElementById("employeeSearchInput").value = `${emp.name} (${emp.employee_id})`;
+    document.getElementById("clearSelectedEmpBtn").style.display = "flex";
+    document.getElementById("employeeDropdownList").style.display = "none";
+
+    renderSelectedEmployeePreview(emp);
+  }
+
+  function clearSelectedEmployee() {
+    selectedEmployeeData = null;
+    document.getElementById("selectedEmployeeId").value = "";
+    document.getElementById("employeeSearchInput").value = "";
+    document.getElementById("clearSelectedEmpBtn").style.display = "none";
+    document.getElementById("employeeDropdownList").style.display = "none";
+    renderEmptyPreview();
+    document.getElementById("employeeSearchInput").focus();
+  }
+
+  function renderEmptyPreview() {
+    const summaryCard = document.getElementById("selectedEmpSummary");
+    if (!summaryCard) return;
+    summaryCard.innerHTML = `
+      <div style="text-align:center; padding:0.75rem 0.5rem; color:var(--muted); font-size:0.84rem;" data-i18n="interv_summary_select_prompt">
+        ${i18n.t("interv_summary_select_prompt")}
+      </div>
+    `;
+  }
+
+  function renderSelectedEmployeePreview(emp) {
+    const summaryCard = document.getElementById("selectedEmpSummary");
+    if (!summaryCard) return;
+
+    const isAr = i18n.lang() === "ar";
+    const riskBadge = badgeHTML(emp.level);
+    const scoreBar = (emp.risk_score !== null && emp.risk_score !== undefined)
+      ? scoreBarHTML(emp.risk_score, emp.level)
+      : `<span style="color:var(--muted); font-size:0.82rem;">${isAr ? "لم يقيّم بعد" : "Unassessed"}</span>`;
+
+    summaryCard.innerHTML = `
+      <div class="emp-preview-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <div style="font-size:1.4rem; background:#ffffff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid #e2e8f0;">
+            👤
+          </div>
+          <div>
+            <div style="font-size:0.98rem; font-weight:800; color:var(--text);">${escapeHTML(emp.name)}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              <strong>${escapeHTML(emp.employee_id)}</strong> &bull; @${escapeHTML(emp.username)}
+              ${emp.gender ? ` &bull; ${escapeHTML(emp.gender)}` : ""}
+              ${emp.age ? ` &bull; ${emp.age} ${isAr ? "سنة" : "yrs"}` : ""}
+            </div>
+          </div>
+        </div>
+        <div>
+          ${riskBadge}
+        </div>
+      </div>
+
+      <div style="margin-top:0.4rem; margin-bottom:0.6rem;">
+        <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:0.2rem;">
+          ${isAr ? "مؤشر خطر الاحتراق:" : "Burnout Risk Index:"}
+        </div>
+        ${scoreBar}
+      </div>
+
+      <div class="emp-metrics-mini-grid">
+        <div class="emp-metric-mini-item">
+          <span>${isAr ? "ساعات العمل" : "Daily Hours"}</span>
+          <strong>${emp.avg_daily_hours ? `${emp.avg_daily_hours}h` : "—"}</strong>
+        </div>
+        <div class="emp-metric-mini-item">
+          <span>${isAr ? "ساعات إضافية" : "Weekly OT"}</span>
+          <strong style="${emp.overtime_hours_week > 8 ? 'color:#ef4444;' : ''}">${emp.overtime_hours_week ? `${emp.overtime_hours_week}h` : "0h"}</strong>
+        </div>
+        <div class="emp-metric-mini-item">
+          <span>${isAr ? "المهام" : "Tasks"}</span>
+          <strong>${emp.tasks_assigned ?? "—"}</strong>
+        </div>
+        <div class="emp-metric-mini-item">
+          <span>${isAr ? "الغياب شهرياً" : "Absences"}</span>
+          <strong>${emp.absence_days_month ?? "0"}</strong>
+        </div>
+      </div>
+    `;
+  }
+
+  // Close dropdown on outside click
+  document.addEventListener("click", (e) => {
+    const wrap = document.querySelector(".smart-picker-wrap");
+    if (wrap && !wrap.contains(e.target)) {
+      const dropdown = document.getElementById("employeeDropdownList");
+      if (dropdown) dropdown.style.display = "none";
+    }
+  });
+
+  // ── 2. Unified Refresh & Sent Requests Log ───────────────────
+  async function refreshInterventionsPage() {
+    await Promise.all([
+      loadEmployees(),
+      loadSentInterventions()
+    ]);
+  }
+
+  async function loadSentInterventions() {
+    const user = AUTH.getUser();
+    if (!user || !user.id) return;
+    const tbody = document.getElementById("sentInterventionsTableBody");
+    if (!tbody) return;
+
+    try {
+      const res = await fetch(`${API}/burnout-requests/sent/${user.id}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      sentRequests = await res.json();
+      renderSentTable();
+    } catch (err) {
+      console.warn("Could not load sent interventions:", err);
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#ef4444;">Could not load requests.</td></tr>`;
+    }
+  }
+
+  function renderSentTable() {
+    const tbody = document.getElementById("sentInterventionsTableBody");
+    if (!tbody) return;
+
+    const filterVal = document.getElementById("logStatusFilter") ? document.getElementById("logStatusFilter").value : "all";
+    let displayed = sentRequests;
+    if (filterVal !== "all") {
+      displayed = sentRequests.filter(r => r.status === filterVal);
+    }
+
+    if (!displayed || displayed.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--muted);" data-i18n="interv_no_requests">${i18n.t("interv_no_requests")}</td></tr>`;
+      return;
+    }
+
+    const isAr = i18n.lang() === "ar";
+    const typeMap = {
+      leave: { icon: "🏖️", en: "Take Leave / Vacation", ar: "أخذ إجازة / استراحة سنوية" },
+      reduce_hours: { icon: "⏱️", en: "Reduce Working Hours", ar: "تخفيف ساعات العمل اليومية" },
+      break: { icon: "☕", en: "Take a Break / Rest", ar: "استراحة واستجمام مؤقت" },
+    };
+
+    tbody.innerHTML = displayed.map(req => {
+      const typeInfo = typeMap[req.request_type] || { icon: "📌", en: req.request_type, ar: req.request_type };
+      const typeLabel = `${typeInfo.icon} ${isAr ? typeInfo.ar : typeInfo.en}`;
+      const isAccepted = req.status === "accepted";
+
+      const statusBadge = isAccepted
+        ? `<span class="status-badge-accepted"><span>✅</span> <span>${isAr ? "تم التأكيد والاستلام" : "Accepted & Confirmed"}</span></span>`
+        : `<span class="status-badge-pending"><span>⏳</span> <span>${isAr ? "قيد انتظار الرد" : "Pending Confirmation"}</span></span>`;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHTML(req.employee_name)}</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">${escapeHTML(req.employee_code)}</div>
+          </td>
+          <td><strong>${typeLabel}</strong></td>
+          <td style="max-width:300px; white-space:normal; font-size:0.85rem; color:#475569; line-height:1.4;">
+            ${req.details ? escapeHTML(req.details) : `<span style="color:#94a3b8; font-style:italic;">—</span>`}
+          </td>
+          <td>${statusBadge}</td>
+          <td style="font-size:0.8rem; color:var(--muted);">${escapeHTML(req.created_at)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // ── 3. Handle Submit ──────────────────────────────────────────
+  async function handleSendIntervention(e) {
+    e.preventDefault();
+    const user = AUTH.getUser();
+    if (!user || !user.id) return;
+
+    const empIdInput = document.getElementById("selectedEmployeeId");
+    const typeSelect = document.getElementById("intervTypeSelect");
+    const detailsInput = document.getElementById("intervDetailsInput");
+    const statusMsg = document.getElementById("intervStatusMsg");
+    const btn = document.getElementById("btnSendIntervention");
+
+    const employee_id = parseInt(empIdInput.value, 10);
+    const request_type = typeSelect.value;
+    const details = detailsInput.value.trim();
+
+    if (!employee_id || !request_type) {
+      alert(i18n.lang() === "ar" ? "يرجى اختيار أو البحث عن موظف ونوع التدخل." : "Please search/select an employee and choose an intervention type.");
+      document.getElementById("employeeSearchInput").focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = `<span>⏳</span> <span>${i18n.t("interv_sending")}</span>`;
+    statusMsg.textContent = "";
+
+    try {
+      const res = await fetch(`${API}/burnout-requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          employee_id: employee_id,
+          hr_id: user.id,
+          request_type: request_type,
+          details: details || null
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || `HTTP ${res.status}`);
+      }
+
+      statusMsg.style.color = "var(--green)";
+      statusMsg.textContent = `✅ ${i18n.t("interv_success")}`;
+      detailsInput.value = "";
+      clearSelectedEmployee();
+      loadSentInterventions();
+
+      setTimeout(() => {
+        statusMsg.textContent = "";
+      }, 5000);
+
+    } catch (err) {
+      console.error(err);
+      statusMsg.style.color = "#ef4444";
+      statusMsg.textContent = `❌ ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<span>🚀</span> <span>${i18n.t("interv_btn_send")}</span>`;
+    }
+  }
+
+  // ── 4. Language Change Listener ───────────────────────────────
+  document.addEventListener("langchange", () => {
+    if (selectedEmployeeData) {
+      renderSelectedEmployeePreview(selectedEmployeeData);
+    } else {
+      renderEmptyPreview();
+    }
+    renderSentTable();
+  });
+
+  // Initial Execution
+  loadEmployees();
+  loadSentInterventions();
+</script>
+
+</body>
+</html>

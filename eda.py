@@ -1,12 +1,9 @@
 """
-eda.py
-======
-Exploratory Data Analysis (EDA) for the burnout dataset.
-Generates 6 publication-ready charts and saves them to models/ folder.
-
-Run after generating data:
-    python data/generate_data.py
-    python eda.py
+eda_balanced.py
+===============
+Exploratory Data Analysis (EDA) specifically for the balanced dataset
+and comparative EDA between original (imbalanced) and balanced datasets.
+Outputs high-resolution charts in models/ directory.
 """
 
 import os
@@ -19,10 +16,10 @@ import seaborn as sns
 warnings.filterwarnings("ignore")
 sns.set_theme(style="whitegrid", palette="muted")
 
-# ── Paths ──────────────────────────────────────────────────────────────────
-ROOT      = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(ROOT, "data", "employees.csv")
-OUT_DIR   = os.path.join(ROOT, "models")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ORIGINAL_DATA_PATH = os.path.join(ROOT, "data", "employees.csv")
+BALANCED_DATA_PATH = os.path.join(ROOT, "data", "employees_balanced.csv")
+OUT_DIR = os.path.join(ROOT, "models")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 NUMERIC_COLS = [
@@ -31,130 +28,113 @@ NUMERIC_COLS = [
     "tasks_assigned", "vacation_days_last_year",
 ]
 
-COLORS = {"0": "#22c55e", "1": "#ef4444"}
+df_orig = pd.read_csv(ORIGINAL_DATA_PATH)
+df_bal = pd.read_csv(BALANCED_DATA_PATH)
 
-# ── Load data ──────────────────────────────────────────────────────────────
-df = pd.read_csv(DATA_PATH)
-print(f"[EDA] Loaded {len(df)} records")
-print(f"[EDA] Burnout rate: {df['burnout'].mean()*100:.1f}%")
-print(df.describe())
+print(f"[EDA] Original records: {len(df_orig)} | Burnout rate: {df_orig['burnout'].mean()*100:.1f}%")
+print(f"[EDA] Balanced records: {len(df_bal)} | Burnout rate: {df_bal['burnout'].mean()*100:.1f}%\n")
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Comparison of Class Distribution (Imbalance vs Balance)
+# ─────────────────────────────────────────────────────────────────────────────
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
-# ── 1. Class Distribution ──────────────────────────────────────────────────
-plt.figure(figsize=(6, 4))
-counts = df["burnout"].value_counts()
-bars = plt.bar(["No Burnout (0)", "Burnout (1)"], counts.values,
-               color=["#22c55e", "#ef4444"], edgecolor="white", linewidth=1.5,
-               width=0.5)
-for bar, val in zip(bars, counts.values):
-    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 5,
-             f"{val}\n({val/len(df)*100:.1f}%)", ha="center", fontsize=10, fontweight="bold")
-plt.title("1. Class Distribution — Burnout vs. No Burnout", fontsize=13, fontweight="bold")
-plt.ylabel("Count")
-plt.ylim(0, max(counts.values) * 1.2)
+# Original
+counts_orig = df_orig["burnout"].value_counts().sort_index()
+bars1 = axes[0].bar(["No Burnout (0)", "Burnout (1)"], counts_orig.values,
+                    color=["#10b981", "#f43f5e"], edgecolor="black", linewidth=1.2, width=0.5)
+for bar, val in zip(bars1, counts_orig.values):
+    axes[0].text(bar.get_x() + bar.get_width()/2, bar.get_height() + 8,
+                 f"{val}\n({val/len(df_orig)*100:.1f}%)", ha="center", fontsize=11, fontweight="bold")
+axes[0].set_title(f"Before Balancing (Imbalance)\nTotal: {len(df_orig)} Employees", fontsize=13, fontweight="bold", pad=12)
+axes[0].set_ylabel("Number of Employees", fontsize=11)
+axes[0].set_ylim(0, max(counts_orig.values) * 1.25)
+
+# Balanced
+counts_bal = df_bal["burnout"].value_counts().sort_index()
+bars2 = axes[1].bar(["No Burnout (0)", "Burnout (1)"], counts_bal.values,
+                    color=["#10b981", "#f43f5e"], edgecolor="black", linewidth=1.2, width=0.5)
+for bar, val in zip(bars2, counts_bal.values):
+    axes[1].text(bar.get_x() + bar.get_width()/2, bar.get_height() + 8,
+                 f"{val}\n({val/len(df_bal)*100:.1f}%)", ha="center", fontsize=11, fontweight="bold")
+axes[1].set_title(f"After Balancing (400 / 400)\nTotal: {len(df_bal)} Employees", fontsize=13, fontweight="bold", pad=12)
+axes[1].set_ylabel("Number of Employees", fontsize=11)
+axes[1].set_ylim(0, max(counts_orig.values) * 1.25)
+
+plt.suptitle("Class Distribution: Imbalanced vs. Balanced Dataset", fontsize=15, fontweight="bold", y=1.03)
 plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_01_class_distribution.png"), dpi=120)
+chart1_path = os.path.join(OUT_DIR, "eda_balanced_01_class_comparison.png")
+plt.savefig(chart1_path, dpi=150, bbox_inches="tight")
 plt.close()
-print("[EDA] Chart 1 saved")
+print(f"[EDA] Chart 1 saved: {chart1_path}")
 
 
-# ── 2. Histograms of numeric features ──────────────────────────────────────
-fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Balanced Features Histograms
+# ─────────────────────────────────────────────────────────────────────────────
+fig, axes = plt.subplots(2, 3, figsize=(15, 8))
 axes = axes.flatten()
 labels = [
-    "Avg Daily Hours", "Overtime Hours/Week",
-    "Absence Days/Month", "Late Arrivals/Month",
-    "Tasks Assigned", "Vacation Days/Year"
+    "Avg Daily Hours", "Overtime Hours / Week",
+    "Absence Days / Month", "Late Arrivals / Month",
+    "Tasks Assigned", "Vacation Days / Year"
 ]
 for i, (col, label) in enumerate(zip(NUMERIC_COLS, labels)):
-    axes[i].hist(df[df["burnout"]==0][col], bins=20, alpha=0.65, color="#22c55e", label="No Burnout")
-    axes[i].hist(df[df["burnout"]==1][col], bins=20, alpha=0.65, color="#ef4444", label="Burnout")
+    axes[i].hist(df_bal[df_bal["burnout"]==0][col], bins=20, alpha=0.6, color="#10b981", label="No Burnout (0)")
+    axes[i].hist(df_bal[df_bal["burnout"]==1][col], bins=20, alpha=0.6, color="#f43f5e", label="Burnout (1)")
     axes[i].set_title(label, fontsize=11, fontweight="bold")
     axes[i].set_xlabel(col)
-    axes[i].set_ylabel("Count")
-    axes[i].legend(fontsize=8)
+    axes[i].set_ylabel("Frequency")
+    axes[i].legend(fontsize=9)
 
-fig.suptitle("2. Feature Distributions by Burnout Label", fontsize=14, fontweight="bold", y=1.01)
+fig.suptitle("Feature Distributions by Burnout Label (Balanced Dataset)", fontsize=14, fontweight="bold", y=1.02)
 plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_02_histograms.png"), dpi=120, bbox_inches="tight")
+chart2_path = os.path.join(OUT_DIR, "eda_balanced_02_distributions.png")
+plt.savefig(chart2_path, dpi=150, bbox_inches="tight")
 plt.close()
-print("[EDA] Chart 2 saved")
+print(f"[EDA] Chart 2 saved: {chart2_path}")
 
 
-# ── 3. Boxplots ────────────────────────────────────────────────────────────
-fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. Balanced Features Boxplots
+# ─────────────────────────────────────────────────────────────────────────────
+fig, axes = plt.subplots(2, 3, figsize=(15, 8))
 axes = axes.flatten()
 for i, (col, label) in enumerate(zip(NUMERIC_COLS, labels)):
-    data_0 = df[df["burnout"]==0][col]
-    data_1 = df[df["burnout"]==1][col]
+    data_0 = df_bal[df_bal["burnout"]==0][col]
+    data_1 = df_bal[df_bal["burnout"]==1][col]
     bp = axes[i].boxplot([data_0, data_1], patch_artist=True,
-                          tick_labels=["No Burnout", "Burnout"],
+                          tick_labels=["No Burnout (0)", "Burnout (1)"],
                           medianprops=dict(color="black", linewidth=2))
-    bp["boxes"][0].set_facecolor("#22c55e")
-    bp["boxes"][1].set_facecolor("#ef4444")
+    bp["boxes"][0].set_facecolor("#10b981")
+    bp["boxes"][1].set_facecolor("#f43f5e")
     for box in bp["boxes"]:
         box.set_alpha(0.7)
     axes[i].set_title(label, fontsize=11, fontweight="bold")
     axes[i].set_ylabel(col)
 
-fig.suptitle("3. Boxplots — Feature Spread by Burnout Label", fontsize=14, fontweight="bold", y=1.01)
+fig.suptitle("Boxplots — Feature Spread across Burnout Classes (Balanced Dataset)", fontsize=14, fontweight="bold", y=1.02)
 plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_03_boxplots.png"), dpi=120, bbox_inches="tight")
+chart3_path = os.path.join(OUT_DIR, "eda_balanced_03_boxplots.png")
+plt.savefig(chart3_path, dpi=150, bbox_inches="tight")
 plt.close()
-print("[EDA] Chart 3 saved")
+print(f"[EDA] Chart 3 saved: {chart3_path}")
 
 
-# ── 4. Correlation Heatmap ─────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. Correlation Heatmap on Balanced Data
+# ─────────────────────────────────────────────────────────────────────────────
 plt.figure(figsize=(9, 7))
-corr = df[NUMERIC_COLS + ["burnout"]].corr()
+corr = df_bal[NUMERIC_COLS + ["burnout"]].corr()
 mask = np.triu(np.ones_like(corr, dtype=bool))
-sns.heatmap(corr, mask=mask, annot=True, fmt=".2f", cmap="RdYlGn_r",
+sns.heatmap(corr, mask=mask, annot=True, fmt=".2f", cmap="vlag",
             center=0, vmin=-1, vmax=1, linewidths=0.5,
-            annot_kws={"size": 10})
-plt.title("4. Correlation Heatmap (Features vs. Burnout)", fontsize=13, fontweight="bold")
+            annot_kws={"size": 11, "weight": "bold"})
+plt.title("Correlation Heatmap: Features vs. Burnout (Balanced Dataset)", fontsize=13, fontweight="bold", pad=15)
 plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_04_heatmap.png"), dpi=120)
+chart4_path = os.path.join(OUT_DIR, "eda_balanced_04_heatmap.png")
+plt.savefig(chart4_path, dpi=150, bbox_inches="tight")
 plt.close()
-print("[EDA] Chart 4 saved")
+print(f"[EDA] Chart 4 saved: {chart4_path}")
 
-
-# ── 5. Burnout rate by Overtime bucket ────────────────────────────────────
-df["overtime_bucket"] = pd.cut(df["overtime_hours_week"],
-                                bins=[0, 5, 10, 15, 20, 25],
-                                labels=["0-5", "5-10", "10-15", "15-20", "20-25"])
-overtime_burnout = df.groupby("overtime_bucket", observed=True)["burnout"].mean() * 100
-
-plt.figure(figsize=(7, 4))
-bars = plt.bar(overtime_burnout.index.astype(str), overtime_burnout.values,
-               color=["#22c55e", "#84cc16", "#f59e0b", "#f97316", "#ef4444"],
-               edgecolor="white", linewidth=1.5, width=0.6)
-for bar, val in zip(bars, overtime_burnout.values):
-    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5,
-             f"{val:.1f}%", ha="center", fontsize=10, fontweight="bold")
-plt.title("5. Burnout Rate by Weekly Overtime Hours", fontsize=13, fontweight="bold")
-plt.xlabel("Overtime Hours / Week")
-plt.ylabel("Burnout Rate (%)")
-plt.ylim(0, 100)
-plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_05_overtime_burnout.png"), dpi=120)
-plt.close()
-print("[EDA] Chart 5 saved")
-
-
-# ── 6. Scatter: Daily Hours vs Overtime, colored by burnout ───────────────
-plt.figure(figsize=(8, 5))
-for label, color, name in [(0, "#22c55e", "No Burnout"), (1, "#ef4444", "Burnout")]:
-    subset = df[df["burnout"] == label]
-    plt.scatter(subset["avg_daily_hours"], subset["overtime_hours_week"],
-                alpha=0.4, s=20, color=color, label=name)
-plt.xlabel("Avg Daily Hours")
-plt.ylabel("Overtime Hours / Week")
-plt.title("6. Daily Hours vs. Overtime — Colored by Burnout", fontsize=13, fontweight="bold")
-plt.legend()
-plt.tight_layout()
-plt.savefig(os.path.join(OUT_DIR, "eda_06_scatter.png"), dpi=120)
-plt.close()
-print("[EDA] Chart 6 saved")
-
-
-print("\nEDA complete! All charts saved to models/")
+print("\n[EDA] Successfully generated and saved all balanced EDA charts!")

@@ -86,6 +86,26 @@
     </div>
   </div>
 
+  <!-- HR Support & Wellness Requests Section -->
+  <div class="card" id="interventionCard" style="margin-bottom:2rem; border-inline-start:5px solid var(--blue);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem;">
+      <div style="display:flex; align-items:center; gap:.75rem;">
+        <span style="font-size:1.8rem; background:#eff6ff; width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; border:1px solid #bfdbfe;">💌</span>
+        <div>
+          <h3 style="font-size:1.2rem; font-weight:800; color:var(--text); margin:0;" data-i18n="portal_interv_title">HR Wellness & Support Requests</h3>
+          <p style="font-size:.84rem; color:var(--muted); margin:.2rem 0 0 0;" data-i18n="portal_interv_sub">Supportive interventions and wellness actions initiated by HR for your work-life balance</p>
+        </div>
+      </div>
+      <div id="portalIntervBadgeContainer">
+        <!-- Dynamic badge indicator -->
+      </div>
+    </div>
+
+    <div id="portalIntervList">
+      <p style="color:var(--muted); font-size:.9rem; text-align:center; padding:1.5rem;">Loading support requests...</p>
+    </div>
+  </div>
+
   <!-- Assessment & Update Card -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem;">
@@ -474,15 +494,133 @@
     }
   });
 
+  // ── HR Wellness & Support Requests ──────────────────────────────
+  async function loadEmployeeInterventions() {
+    const listContainer = document.getElementById("portalIntervList");
+    const badgeContainer = document.getElementById("portalIntervBadgeContainer");
+    if (!listContainer) return;
+
+    try {
+      const res = await fetch(`${API}/burnout-requests/employee/${currentUser.id}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const requests = await res.json();
+
+      const pendingCount = requests.filter(r => r.status === "pending").length;
+
+      // Update badge indicator
+      if (badgeContainer) {
+        if (pendingCount > 0) {
+          const isAr = i18n.lang() === "ar";
+          badgeContainer.innerHTML = `<span class="badge" style="background:#fee2e2; color:#dc2626; font-weight:800; padding:.4rem .8rem; border-radius:8px; font-size:.85rem;">🔔 ${pendingCount} ${isAr ? "مبادرة تتطلب تأكيدك" : "Pending Action"}</span>`;
+        } else if (requests.length > 0) {
+          const isAr = i18n.lang() === "ar";
+          badgeContainer.innerHTML = `<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:700; padding:.4rem .8rem; border-radius:8px; font-size:.82rem;">✅ ${isAr ? "جميع المبادرات مكتملة" : "All Acknowledged"}</span>`;
+        } else {
+          badgeContainer.innerHTML = "";
+        }
+      }
+
+      if (!requests || requests.length === 0) {
+        listContainer.innerHTML = `<p style="color:var(--muted); font-size:.9rem; text-align:center; padding:1rem;" data-i18n="portal_interv_empty">${i18n.t("portal_interv_empty")}</p>`;
+        return;
+      }
+
+      const typeMap = {
+        leave: { icon: "🏖️", en: "Take Leave / Vacation", ar: "أخذ إجازة / استراحة سنوية" },
+        reduce_hours: { icon: "⏱️", en: "Reduce Working Hours", ar: "تخفيف ساعات العمل اليومية" },
+        break: { icon: "☕", en: "Take a Break / Rest", ar: "استراحة واستجمام مؤقت" },
+      };
+
+      const isAr = i18n.lang() === "ar";
+      listContainer.innerHTML = requests.map(req => {
+        const typeInfo = typeMap[req.request_type] || { icon: "📌", en: req.request_type, ar: req.request_type };
+        const typeLabel = `${typeInfo.icon} ${isAr ? typeInfo.ar : typeInfo.en}`;
+        const isAccepted = req.status === "accepted";
+
+        const statusBadge = isAccepted
+          ? `<span class="status-badge-accepted"><span>✅</span> <span>${isAr ? "تم التأكيد والاستلام" : "Confirmed & Received"}</span></span>`
+          : `<span class="status-badge-pending"><span>⏳</span> <span>${isAr ? "مطلوب تأكيدك" : "Pending Confirmation"}</span></span>`;
+
+        return `
+          <div class="initiative-item-card ${isAccepted ? 'accepted' : 'pending'}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+              <div style="flex:1; min-width:260px;">
+                <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem; flex-wrap:wrap;">
+                  <span style="font-size:1.15rem;">${typeInfo.icon}</span>
+                  <strong style="font-size:1.05rem; color:var(--text);">${typeLabel}</strong>
+                  ${statusBadge}
+                </div>
+
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem; margin-bottom:0.75rem; font-size:0.92rem; color:#334155; line-height:1.6;">
+                  ${req.details ? escapeHTML(req.details) : `<span style="color:#94a3b8; font-style:italic;">${isAr ? "لا توجد ملاحظات إضافية" : "No additional notes provided"}</span>`}
+                </div>
+
+                <div style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                  <span>👤 ${isAr ? "المرسل" : "Sender"}: <strong>${escapeHTML(req.hr_name)}</strong></span>
+                  <span>&bull;</span>
+                  <span>📅 ${escapeHTML(req.created_at)}</span>
+                </div>
+              </div>
+
+              ${!isAccepted ? `
+                <div style="align-self:center;">
+                  <button type="button" class="btn btn-primary" onclick="acceptIntervention(${req.id})"
+                          style="padding:0.65rem 1.3rem; font-size:0.88rem; font-weight:700; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; box-shadow:0 2px 8px rgba(37,99,235,0.25);">
+                    <span>✅</span>
+                    <span data-i18n="portal_interv_action_btn">${i18n.t("portal_interv_action_btn")}</span>
+                  </button>
+                </div>
+              ` : `
+                <div style="align-self:center; font-size:0.85rem; color:#15803d; font-weight:700; background:#dcfce7; padding:0.45rem 0.9rem; border-radius:8px; border:1px solid #bbf7d0;">
+                  ✓ ${isAr ? "تم إشعار الـ HR باستلامك المبادرة" : "HR notified of confirmation"}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+    } catch (err) {
+      console.warn("Could not load interventions for employee:", err);
+      listContainer.innerHTML = `<p style="color:var(--muted); font-size:.85rem; text-align:center;">Could not load requests.</p>`;
+    }
+  }
+
+  async function acceptIntervention(requestId) {
+    if (!confirm(i18n.lang() === "ar" ? "هل أنت متأكد من تأكيد استلام هذا الدعم / المبادرة؟" : "Are you sure you want to acknowledge and accept this support request?")) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/burnout-requests/${requestId}/accept`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employee_id: currentUser.id })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+
+      alert(i18n.lang() === "ar" ? "شكراً لك! تم تأكيد المبادرة بنجاح." : "Support request acknowledged successfully!");
+      loadEmployeeInterventions();
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  }
+
   let _cachedLatest = null;
 
   document.addEventListener("langchange", () => {
+    loadEmployeeInterventions();
     if (_cachedLatest) {
       displayDiagnosis(_cachedLatest);
     }
   });
 
   loadUserHistory();
+  loadEmployeeInterventions();
 </script>
 
 </body>
