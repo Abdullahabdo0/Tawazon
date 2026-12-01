@@ -61,6 +61,8 @@ workload_model = None
 if MODEL_PATH.exists():
     try:
         workload_model = joblib.load(MODEL_PATH)
+        if hasattr(workload_model, "set_params"):
+            workload_model.set_params(n_jobs=1)
     except Exception as e:
         print(f"[Init] Model load note: {e}")
 
@@ -84,6 +86,8 @@ async def lifespan(app: FastAPI):
     # 2. Load ML Workload Model
     if MODEL_PATH.exists():
         workload_model = joblib.load(MODEL_PATH)
+        if hasattr(workload_model, "set_params"):
+            workload_model.set_params(n_jobs=1)
         print(f"[Startup] Workload model loaded from {MODEL_PATH} ✅")
     else:
         print(f"[Startup] ⚠️ Model not found at {MODEL_PATH}.")

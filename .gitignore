@@ -35,6 +35,7 @@ Desktop.ini
 # Office temporary lock files
 ~$*
 *.tmp
+*.log
 
 # Documentation and presentation files (kept locally, excluded from GitHub)
 docs/
