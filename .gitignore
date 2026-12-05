@@ -39,3 +39,12 @@ Desktop.ini
 
 # Documentation and presentation files (kept locally, excluded from GitHub)
 docs/
+
+# Non-core scripts (presentations, docs, and logo helpers kept locally; keep only DB/Data/Audit/Pipeline scripts)
+scripts/*
+!scripts/apply_test_dataset_to_db.py
+!scripts/audit_system.py
+!scripts/import_survey_responses.py
+!scripts/prepare_balanced_data.py
+!scripts/reseed_db.py
+!scripts/sync_database_scores_fast.py

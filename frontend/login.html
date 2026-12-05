@@ -7,10 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
   <style>
     body {
-      background: radial-gradient(circle at 50% -10%, #eff6ff 0%, #f8fafc 60%, #f1f5f9 100%);
+      background: radial-gradient(circle at 50% -10%, #F5EEDC 0%, #F9F7F4 60%, #F9F7F4 100%);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -25,13 +26,13 @@
     }
 
     .auth-card {
-      max-width: 420px;
+      max-width: 440px;
       width: 100%;
       background: #ffffff;
       border-radius: 20px;
-      padding: 2.75rem 2.25rem;
+      padding: 3.25rem 2.5rem;
       box-shadow: 0 12px 35px -8px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.04);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid #DAC090;
       transition: box-shadow 0.3s ease;
     }
 
@@ -61,7 +62,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 8px 24px rgba(34, 197, 94, 0.4)) drop-shadow(0 4px 12px rgba(14, 165, 233, 0.35));
+      filter: drop-shadow(0 8px 24px rgba(218, 192, 144, 0.42)) drop-shadow(0 4px 12px rgba(160, 83, 16, 0.24));
       transition: transform 0.3s ease;
     }
     .auth-brand-badge:hover img {
@@ -86,16 +87,18 @@
       line-height: 1.1;
     }
     .auth-brand-title .brand-tawa {
-      color: #16a34a !important; /* Logo Green */
+      color: #A05310 !important;
+      -webkit-text-fill-color: #A05310 !important;
       font-weight: 800;
     }
     .auth-brand-title .brand-zon {
-      color: #0284c7 !important; /* Logo Wave Blue */
+      color: #000000 !important;
+      -webkit-text-fill-color: #000000 !important;
       font-weight: 800;
     }
 
     .auth-brand-sub {
-      color: #64748b;
+      color: #66717A;
       font-size: 0.95rem;
       font-weight: 600;
     }
@@ -108,7 +111,7 @@
       display: block;
       font-size: 0.85rem;
       font-weight: 700;
-      color: #334155;
+      color: #33404B;
       margin-bottom: 0.45rem;
     }
 
@@ -121,31 +124,31 @@
     .auth-group input {
       width: 100%;
       padding: 0.82rem 1.05rem;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid #E7DDCD;
       border-radius: 11px;
       font-size: 0.95rem;
       outline: none;
       font-family: inherit;
-      background: #f8fafc;
-      color: #0f172a;
+      background: #F9F7F4;
+      color: #33404B;
       transition: all 0.2s ease;
     }
 
     .auth-group input:focus {
       background: #ffffff;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      border-color: #A05310;
+      box-shadow: 0 0 0 3px rgba(160, 83, 16, 0.16);
     }
 
     .auth-group input::placeholder {
-      color: #94a3b8;
+      color: #66717A;
       font-size: 0.9rem;
     }
 
     .btn-auth {
       width: 100%;
       padding: 0.85rem 1rem;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      background: #A05310;
       color: #ffffff;
       border: none;
       border-radius: 11px;
@@ -153,7 +156,7 @@
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
-      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 6px 18px -4px rgba(160, 83, 16, 0.28);
       transition: all 0.2s ease;
       display: flex;
       align-items: center;
@@ -163,9 +166,9 @@
     }
 
     .btn-auth:hover {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      background: #7F3F0C;
       transform: translateY(-1px);
-      box-shadow: 0 8px 22px -4px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 8px 22px -4px rgba(160, 83, 16, 0.32);
     }
 
     .btn-auth:active {
@@ -200,7 +203,8 @@
     <a href="login.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span></a>
   </div>
   <div class="nav-end">
-    <button class="lang-btn" onclick="i18n.toggle()">العربية</button>
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>العربية</span></button>
+    <button class="theme-toggle" type="button" onclick="THEME.toggle()" aria-label="Switch to dark mode"></button>
   </div>
 </nav>
 

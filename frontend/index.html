@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -16,22 +17,31 @@
 <nav>
   <div class="nav-start">
     <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span> <span class="brand-role">(Admin)</span></a>
-    <a href="index.html"        data-i18n="nav_dashboard" class="active">Dashboard</a>
-    <a href="employees.html"    data-i18n="nav_employees">Employees</a>
-    <a href="interventions.html" data-i18n="nav_interventions">Support & Interventions</a>
+    <a href="index.html" class="nav-link active">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+    <a href="employees.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span data-i18n="nav_employees">Employees</span>
+    </a>
+    <a href="interventions.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+      <span data-i18n="nav_interventions">Support & Interventions</span>
+    </a>
   </div>
   <div class="nav-end">
-    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
-    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon">🚪</span> <span>Logout</span></button>
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>العربية</span></button>
+    <button class="theme-toggle" type="button" onclick="THEME.toggle()" aria-label="Switch to dark mode"></button>
+    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span>Logout</span></button>
   </div>
 </nav>
 
 <!-- ── Main Content ───────────────────────────────────────── -->
-<main>
+<main class="dashboard-main">
   <!-- Executive Banner -->
   <div class="exec-header-banner">
     <div class="exec-banner-left">
-      <div class="exec-ai-badge">⚡ Tawazon AI Intelligence Core</div>
       <h1 data-i18n="dash_title">Executive Analytics Dashboard</h1>
       <p data-i18n="dash_subtitle">Live enterprise workload intelligence & predictive burnout monitoring</p>
     </div>
@@ -47,23 +57,23 @@
   </div>
 
   <!-- Urgent Critical Alert Banner -->
-  <div id="urgentAlertBanner" style="display:none; margin-bottom:1.5rem; background:#fef2f2; border:1px solid #f87171; border-left:6px solid #ef4444; border-radius:10px; padding:1rem 1.25rem; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+  <div id="urgentAlertBanner" class="urgent-alert-banner">
     <div style="display:flex; align-items:center; gap:0.75rem;">
       <span style="font-size:1.6rem;">🚨</span>
       <div>
-        <h4 style="font-size:0.95rem; font-weight:800; color:#991b1b; margin:0;" id="urgentAlertTitle">
+        <h4 id="urgentAlertTitle">
           Critical Workforce Alert: High Burnout Risk Detected
         </h4>
-        <p style="font-size:0.83rem; color:#b91c1c; margin:0.2rem 0 0;" id="urgentAlertSub">
+        <p id="urgentAlertSub">
           Immediate workload rebalancing and overtime reduction required.
         </p>
       </div>
     </div>
     <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-      <a href="interventions.html" style="background:#b91c1c; color:#fff; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem;">
+      <a href="interventions.html" class="urgent-alert-btn">
         <span>🤝</span> <span data-i18n="interv_urgent_btn">Initiate Intervention →</span>
       </a>
-      <a href="#watchlistSection" style="background:#ef4444; color:#fff; padding:0.45rem 1rem; border-radius:6px; font-size:0.82rem; font-weight:700; text-decoration:none;">
+      <a href="#watchlistSection" class="urgent-alert-btn" data-i18n="dash_inspect_watchlist">
         Inspect Watchlist ↓
       </a>
     </div>
@@ -98,48 +108,48 @@
     <div class="kpi-card">
       <div class="kpi-title" data-i18n="dash_kpi_avg_hours">Daily Hours Avg</div>
       <div class="kpi-val" id="statAvgHours">—<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">h</span></div>
-      <div class="kpi-sub">Benchmark: 8.0h</div>
+      <div class="kpi-sub" data-i18n="dash_kpi_avg_hours_sub">Benchmark: 8.0h</div>
     </div>
     <div class="kpi-card purple">
       <div class="kpi-title" data-i18n="dash_kpi_avg_ot">Weekly Overtime Avg</div>
       <div class="kpi-val" id="statAvgOt">—<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">h</span></div>
-      <div class="kpi-sub">Over standard 40h/wk</div>
+      <div class="kpi-sub" data-i18n="dash_kpi_avg_ot_sub">Over standard 40h/wk</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-title" data-i18n="dash_kpi_avg_tasks">Avg Active Tasks</div>
       <div class="kpi-val" id="statAvgTasks">—</div>
-      <div class="kpi-sub">Concurrent assignments</div>
+      <div class="kpi-sub" data-i18n="dash_kpi_avg_tasks_sub">Concurrent assignments</div>
     </div>
     <div class="kpi-card high">
       <div class="kpi-title" data-i18n="dash_kpi_avg_score">Workforce Risk Index</div>
       <div class="kpi-val" id="statAvgScore">—<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">/100</span></div>
-      <div class="kpi-sub">AI composite fatigue index</div>
+      <div class="kpi-sub" data-i18n="dash_kpi_avg_score_sub">AI composite fatigue index</div>
     </div>
   </div>
 
   <!-- Charts Grid -->
   <div class="dashboard-three-col">
     <!-- Chart 1: Donut -->
-    <div class="card">
+    <section class="dashboard-chart-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
         <h3 style="font-size:1.1rem; font-weight:800;" data-i18n="dash_chart_dist">Risk Level Distribution</h3>
-        <span style="font-size:.78rem; background:#eff6ff; color:#2563eb; padding:.2rem .6rem; border-radius:6px; font-weight:700;">Live</span>
+        <span class="chart-card-badge" data-i18n="dash_badge_live">Live</span>
       </div>
-      <div style="position:relative; height:260px;">
+      <div class="dashboard-chart-canvas">
         <canvas id="donutChart"></canvas>
       </div>
-    </div>
+    </section>
 
     <!-- Chart 2: Workload Benchmark -->
-    <div class="card">
+    <section class="dashboard-chart-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
         <h3 style="font-size:1.1rem; font-weight:800;" data-i18n="dash_chart_benchmark">Workload Benchmark by Risk Group</h3>
-        <span style="font-size:.78rem; background:#f8fafc; color:#64748b; padding:.2rem .6rem; border-radius:6px; font-weight:700;">Hours / Wk</span>
+        <span class="chart-card-badge" data-i18n="dash_badge_hours_wk">Hours / Wk</span>
       </div>
-      <div style="position:relative; height:260px;">
+      <div class="dashboard-chart-canvas">
         <canvas id="benchmarkChart"></canvas>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- Immediate Critical Attention Watchlist -->
@@ -160,12 +170,12 @@
   </div>
 
   <!-- AI Executive Insight Card -->
-  <div class="card" style="margin-top:2rem; background:linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-left:5px solid #2563eb;">
+  <div class="card ai-insight-card">
     <div style="display:flex; align-items:flex-start; gap:1rem;">
       <div style="font-size:2rem;">💡</div>
       <div>
-        <h4 style="font-size:1rem; font-weight:800; color:#1e3a8a; margin-bottom:.3rem;" data-i18n="dash_ai_insights">AI Executive Recommendations</h4>
-        <p id="aiInsightText" style="font-size:.9rem; color:#334155; line-height:1.6;">
+        <h4 data-i18n="dash_ai_insights">AI Executive Recommendations</h4>
+        <p id="aiInsightText">
           Analyzing current workload metrics across your enterprise...
         </p>
       </div>
@@ -187,9 +197,24 @@
   let donutChart, benchmarkChart;
   let cachedStats = null;
 
-  // Set live date badge
-  const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
-  document.getElementById("liveDateBadge").textContent = `📅 ${new Date().toLocaleDateString(undefined, dateOptions)}`;
+  function updateLiveDateBadge() {
+    const dateOptions = { weekday: "short", month: "short", day: "numeric", year: "numeric" };
+    const locale = i18n.lang() === "ar" ? "ar-EG" : "en-US";
+    document.getElementById("liveDateBadge").textContent = `📅 ${new Date().toLocaleDateString(locale, dateOptions)}`;
+  }
+
+  function updateKpiMeta(data) {
+    const isAr = i18n.lang() === "ar";
+    document.getElementById("statLowPct").textContent    = isAr ? `${data.low_pct}% من القوى العاملة` : `${data.low_pct}% of workforce`;
+    document.getElementById("statMediumPct").textContent = isAr ? `${data.medium_pct}% من القوى العاملة` : `${data.medium_pct}% of workforce`;
+    document.getElementById("statHighPct").textContent   = isAr ? `${data.high_pct}% حالة حرجة` : `${data.high_pct}% critical`;
+
+    const hourUnit = isAr ? "س" : "h";
+    document.getElementById("statAvgHours").innerHTML = `${data.avg_daily_hours}<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">${hourUnit}</span>`;
+    document.getElementById("statAvgOt").innerHTML    = `${data.avg_overtime_hours}<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">${hourUnit}</span>`;
+  }
+
+  updateLiveDateBadge();
 
   async function loadDashboard() {
     try {
@@ -203,15 +228,11 @@
       document.getElementById("statLow").textContent       = data.low;
       document.getElementById("statMedium").textContent    = data.medium;
       document.getElementById("statHigh").textContent      = data.high;
-      document.getElementById("statLowPct").textContent    = `${data.low_pct}% of workforce`;
-      document.getElementById("statMediumPct").textContent = `${data.medium_pct}% of workforce`;
-      document.getElementById("statHighPct").textContent   = `${data.high_pct}% critical`;
 
       // Populate Secondary Operational KPIs
-      document.getElementById("statAvgHours").innerHTML = `${data.avg_daily_hours}<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">h</span>`;
-      document.getElementById("statAvgOt").innerHTML    = `${data.avg_overtime_hours}<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">h</span>`;
       document.getElementById("statAvgTasks").textContent = data.avg_tasks;
       document.getElementById("statAvgScore").innerHTML = `${data.avg_risk_score}<span style="font-size:1.1rem; color:var(--muted); font-weight:600;">/100</span>`;
+      updateKpiMeta(data);
 
       // Urgent Alert Banner Toggle
       const alertBanner = document.getElementById("urgentAlertBanner");
@@ -242,18 +263,23 @@
   function renderWatchlist(list) {
     const container = document.getElementById("watchlistTableContainer");
     if (!list || list.length === 0) {
-      container.innerHTML = `<p style="padding:1.5rem; color:var(--green); text-align:center; font-weight:700;">✅ Excellent! No employees currently at critical burnout risk.</p>`;
+      container.innerHTML = `<p style="padding:1.5rem; color:var(--green); text-align:center; font-weight:700;">${i18n.t("dash_watchlist_empty")}</p>`;
       return;
     }
+
+    const isAr = i18n.lang() === "ar";
+    const otUnit = isAr ? "س / أسبوع" : "/ wk";
+    const dayUnit = isAr ? "س / يوم" : "/ day";
+    const taskUnit = isAr ? "مهمة" : "tasks";
 
     const rows = list.map(emp => `
       <tr>
         <td><strong>${escapeHTML(emp.employee_id)}</strong></td>
         <td class="col-name"><strong class="emp-name-title">${escapeHTML(emp.name)}</strong></td>
         <td>${scoreBarHTML(emp.risk_score, emp.level)}</td>
-        <td><strong>${emp.overtime_hours_week.toFixed(1)}h</strong> / wk</td>
-        <td>${emp.avg_daily_hours.toFixed(1)}h / day</td>
-        <td>${emp.tasks_assigned} tasks</td>
+        <td><strong>${emp.overtime_hours_week.toFixed(1)}${isAr ? "" : "h"}</strong> ${otUnit}</td>
+        <td>${emp.avg_daily_hours.toFixed(1)}${isAr ? "" : "h"} ${dayUnit}</td>
+        <td>${emp.tasks_assigned} ${taskUnit}</td>
         <td>
           <a href="employees.html" class="btn-action edit" style="text-decoration:none;">
             🔍 ${i18n.t("dash_btn_inspect")}
@@ -302,9 +328,45 @@
   }
 
   function buildCharts(data) {
-    const low = i18n.t("emp_filter_low");
-    const med = i18n.t("emp_filter_med");
-    const hi  = i18n.t("emp_filter_high");
+    if (typeof Chart === "undefined") return;
+    const isAr = i18n.lang() === "ar";
+    const stripEmoji = (s) => s.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u2600-\u27BF]\s*/u, "");
+    const low = stripEmoji(i18n.t("emp_filter_low"));
+    const med = stripEmoji(i18n.t("emp_filter_med"));
+    const hi  = stripEmoji(i18n.t("emp_filter_high"));
+    const isDarkTheme = document.documentElement.dataset.theme === "dark";
+    const styles = getComputedStyle(document.documentElement);
+    const cssVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+    const chartText = cssVar("--chart-text", isDarkTheme ? "#F7F1E6" : "#33404B");
+    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(218, 192, 144, 0.12)" : "#E7DDCD");
+    const chartSurface = cssVar("--card", isDarkTheme ? "#223039" : "#FFFFFF");
+    const chartRiskColors = [
+      cssVar("--green", isDarkTheme ? "#45B386" : "#2A6F55"),
+      cssVar("--yellow", isDarkTheme ? "#E8B44C" : "#B86B18"),
+      cssVar("--red", isDarkTheme ? "#DF5D6F" : "#942738"),
+    ];
+    const chartWorkColors = [
+      cssVar("--chart-series-1", isDarkTheme ? "#D58A43" : "#A05310"),
+      cssVar("--chart-series-2", isDarkTheme ? "#7AAEC8" : "#33404B"),
+    ];
+    const sharedTooltip = {
+      enabled: true,
+      rtl: isAr,
+      textDirection: isAr ? "rtl" : "ltr",
+      titleAlign: isAr ? "right" : "left",
+      bodyAlign: isAr ? "right" : "left",
+      backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#111920" : "#FFFFFF"),
+      borderColor: cssVar("--chart-tooltip-border", isDarkTheme ? "rgba(222, 199, 155, 0.44)" : "#DAC090"),
+      borderWidth: 1,
+      titleColor: cssVar("--chart-tooltip-title", isDarkTheme ? "#FFFDF9" : "#1F2933"),
+      bodyColor: cssVar("--chart-tooltip-body", isDarkTheme ? "#DDE5E7" : "#33404B"),
+      padding: 12,
+      cornerRadius: 10,
+      boxPadding: 6,
+      usePointStyle: true,
+      titleFont: { family: "Cairo, sans-serif", weight: "800", size: 13 },
+      bodyFont: { family: "Cairo, sans-serif", weight: "600", size: 12 },
+    };
 
     // Donut Chart
     const donutCtx = document.getElementById("donutChart").getContext("2d");
@@ -315,24 +377,39 @@
         labels: [low, med, hi],
         datasets: [{
           data: [data.low, data.medium, data.high],
-          backgroundColor: ["#10b981", "#f59e0b", "#ef4444"],
-          borderWidth: 3,
-          borderColor: "#ffffff",
-          hoverOffset: 8,
+          backgroundColor: chartRiskColors,
+          borderWidth: 2,
+          borderColor: chartSurface,
+          hoverOffset: 6,
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "65%",
+        cutout: "66%",
         plugins: {
           legend: {
+            rtl: isAr,
             position: "bottom",
-            labels: { font: { family: "Cairo, sans-serif", weight: "700" }, padding: 15 }
+            labels: {
+              color: chartText,
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 10,
+              boxHeight: 10,
+              font: { family: "Cairo, sans-serif", weight: "700", size: 12 },
+              padding: 16
+            }
           },
           tooltip: {
+            ...sharedTooltip,
             callbacks: {
-              label: ctx => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw / data.total) * 100).toFixed(1)}%)`
+              title: items => items[0]?.label || "",
+              label: ctx => {
+                const pct = data.total ? ((ctx.raw / data.total) * 100).toFixed(1) : "0.0";
+                const empUnit = isAr ? "موظف" : "employees";
+                return ` ${ctx.raw} ${empUnit} (\u200E${pct}%)`;
+              }
             }
           }
         }
@@ -351,8 +428,8 @@
     const medOt = data.med_metrics?.avg_ot || 6.5;
     const hiOt  = data.high_metrics?.avg_ot || 13.5;
 
-    const lblDaily = i18n.lang() === "ar" ? "ساعات يومياً" : "Daily Hours (h)";
-    const lblOt    = i18n.lang() === "ar" ? "ساعات إضافية/أسبوع" : "Weekly Overtime (h)";
+    const lblDaily = isAr ? "ساعات يومياً" : "Daily Hours (h)";
+    const lblOt    = isAr ? "ساعات إضافية/أسبوع" : "Weekly Overtime (h)";
 
     benchmarkChart = new Chart(benchCtx, {
       type: "bar",
@@ -362,34 +439,56 @@
           {
             label: lblDaily,
             data: [lowHours, medHours, hiHours],
-            backgroundColor: "#3b82f6",
-            borderRadius: 6
+            backgroundColor: chartWorkColors[0],
+            borderRadius: 7,
+            maxBarThickness: 42
           },
           {
             label: lblOt,
             data: [lowOt, medOt, hiOt],
-            backgroundColor: "#f43f5e",
-            borderRadius: 6
+            backgroundColor: chartWorkColors[1],
+            borderRadius: 7,
+            maxBarThickness: 42
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
         plugins: {
           legend: {
+            rtl: isAr,
             position: "bottom",
-            labels: { font: { family: "Cairo, sans-serif", weight: "600" } }
+            labels: {
+              color: chartText,
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 10,
+              boxHeight: 10,
+              font: { family: "Cairo, sans-serif", weight: "600", size: 12 },
+              padding: 14
+            }
+          },
+          tooltip: {
+            ...sharedTooltip,
+            callbacks: {
+              title: items => items[0]?.label || "",
+              label: ctx => ` ${ctx.dataset.label}: \u200E${Number(ctx.raw).toFixed(1)} ${isAr ? "س" : "h"}`
+            }
           }
         },
         scales: {
           y: {
             beginAtZero: true,
-            grid: { color: "#f1f5f9" }
+            border: { display: false },
+            grid: { color: chartGrid },
+            ticks: { color: chartText }
           },
           x: {
+            border: { display: false },
             grid: { display: false },
-            ticks: { font: { family: "Cairo, sans-serif", weight: "700" } }
+            ticks: { color: chartText, font: { family: "Cairo, sans-serif", weight: "700" } }
           }
         }
       }
@@ -398,7 +497,9 @@
 
   // Language Change Listener
   document.addEventListener("langchange", () => {
+    updateLiveDateBadge();
     if (cachedStats) {
+      updateKpiMeta(cachedStats);
       buildCharts(cachedStats);
       renderWatchlist(cachedStats.high_risk_list || []);
       renderInsights(cachedStats);
@@ -412,6 +513,10 @@
           : `Current overtime average is ${cachedStats.avg_overtime_hours}h/wk. Review the priority watchlist below immediately.`;
       }
     }
+  });
+
+  document.addEventListener("themechange", () => {
+    if (cachedStats) buildCharts(cachedStats);
   });
 
   loadDashboard();

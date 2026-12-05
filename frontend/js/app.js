@@ -32,9 +32,9 @@ function levelClass(level) {
  * Return a hex color for the score bar fill.
  */
 function scoreColor(level) {
-  if (!level) return "#94a3b8";
-  const map = { low: "#22c55e", medium: "#f59e0b", high: "#ef4444" };
-  return map[level.toLowerCase()] || "#94a3b8";
+  if (!level) return "var(--muted)";
+  const map = { low: "var(--green)", medium: "var(--yellow)", high: "var(--red)" };
+  return map[level.toLowerCase()] || "var(--muted)";
 }
 
 /**
@@ -60,7 +60,7 @@ function scoreBarHTML(score, level) {
 function badgeHTML(level) {
   const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
   if (!level || level.toLowerCase() === "unassessed" || level.toLowerCase() === "none") {
-    return `<span class="badge" style="background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; font-weight:600;">${isAr ? "⚪ لم يقيّم بعد" : "⚪ Unassessed"}</span>`;
+    return `<span class="badge badge-unassessed">${isAr ? "⚪ لم يقيّم بعد" : "⚪ Unassessed"}</span>`;
   }
   const lvlLower = level.toLowerCase();
   let label = level;

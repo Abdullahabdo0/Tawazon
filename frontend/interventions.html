@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
 </head>
 <body>
 
@@ -15,13 +16,23 @@
 <nav>
   <div class="nav-start">
     <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span> <span class="brand-role">(Admin)</span></a>
-    <a href="index.html"           data-i18n="nav_dashboard">Dashboard</a>
-    <a href="employees.html"       data-i18n="nav_employees">Employees</a>
-    <a href="interventions.html"   data-i18n="nav_interventions" class="active">Support & Interventions</a>
+    <a href="index.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+    <a href="employees.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span data-i18n="nav_employees">Employees</span>
+    </a>
+    <a href="interventions.html" class="nav-link active">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+      <span data-i18n="nav_interventions">Support & Interventions</span>
+    </a>
   </div>
   <div class="nav-end">
-    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
-    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon">🚪</span> <span>Logout</span></button>
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>العربية</span></button>
+    <button class="theme-toggle" type="button" onclick="THEME.toggle()" aria-label="Switch to dark mode"></button>
+    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span>Logout</span></button>
   </div>
 </nav>
 
@@ -45,11 +56,8 @@
           <h2 style="font-size:1.15rem; font-weight:800; color:var(--text); margin:0;" data-i18n="interv_title">
             Send Support / Intervention Request
           </h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-top:0.2rem;" data-i18n="interv_subtitle">
-            Proactively support employees facing burnout with wellness leaves, hour reductions, or rest breaks
-          </p>
         </div>
-        <span class="badge" style="background:#eff6ff; color:#1d4ed8; font-weight:700; border:1px solid #bfdbfe; font-size:0.78rem; padding:0.3rem 0.65rem; border-radius:6px;">
+        <span class="badge badge-hr-action">
           HR Action
         </span>
       </div>
@@ -75,11 +83,7 @@
         </div>
 
         <!-- Compact Selected Employee Summary Card -->
-        <div id="selectedEmpSummary" class="emp-preview-card" style="margin-top:0.5rem; margin-bottom:1rem; padding:0.9rem;">
-          <div style="text-align:center; padding:0.75rem 0.5rem; color:var(--muted); font-size:0.84rem;" data-i18n="interv_summary_select_prompt">
-            Select an employee above to preview their operational metrics and burnout status before initiating support.
-          </div>
-        </div>
+        <div id="selectedEmpSummary" class="emp-preview-card" style="display:none; margin-top:0.5rem; margin-bottom:1rem; padding:0.9rem;"></div>
 
         <!-- Intervention Type Selector -->
         <div class="form-group" style="margin-bottom:1rem;">
@@ -124,9 +128,6 @@
           <h2 style="font-size:1.15rem; font-weight:800; color:var(--text); margin:0;" data-i18n="interv_log_title">
             📋 Sent Intervention Requests Log
           </h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-top:0.2rem;" data-i18n="interv_log_sub">
-            Real-time tracking of intervention requests sent to team members
-          </p>
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <select id="logStatusFilter" class="filter-select" onchange="renderSentTable()" style="height:36px; padding:0.3rem 0.65rem; font-size:0.82rem; border-radius:6px;">
@@ -231,11 +232,11 @@
 
     const isAr = i18n.lang() === "ar";
     dropdown.innerHTML = matches.map(emp => {
-      let riskBadge = `<span style="color:#16a34a; font-weight:700; font-size:0.75rem;">🟢 ${isAr ? "منخفض" : "Low"}</span>`;
+      let riskBadge = `<span style="color:var(--green); font-weight:700; font-size:0.75rem;">🟢 ${isAr ? "منخفض" : "Low"}</span>`;
       if (emp.level === "High") {
-        riskBadge = `<span style="color:#dc2626; font-weight:800; font-size:0.75rem;">🔴 ${isAr ? "خطر مرتفع" : "High Risk"} (${emp.risk_score}/100)</span>`;
+        riskBadge = `<span style="color:var(--red); font-weight:800; font-size:0.75rem;">🔴 ${isAr ? "خطر مرتفع" : "High Risk"} (${emp.risk_score}/100)</span>`;
       } else if (emp.level === "Medium") {
-        riskBadge = `<span style="color:#d97706; font-weight:700; font-size:0.75rem;">🟡 ${isAr ? "متوسط" : "Medium"}</span>`;
+        riskBadge = `<span style="color:var(--yellow); font-weight:700; font-size:0.75rem;">🟡 ${isAr ? "متوسط" : "Medium"}</span>`;
       }
 
       return `
@@ -278,16 +279,14 @@
   function renderEmptyPreview() {
     const summaryCard = document.getElementById("selectedEmpSummary");
     if (!summaryCard) return;
-    summaryCard.innerHTML = `
-      <div style="text-align:center; padding:0.75rem 0.5rem; color:var(--muted); font-size:0.84rem;" data-i18n="interv_summary_select_prompt">
-        ${i18n.t("interv_summary_select_prompt")}
-      </div>
-    `;
+    summaryCard.style.display = "none";
+    summaryCard.innerHTML = "";
   }
 
   function renderSelectedEmployeePreview(emp) {
     const summaryCard = document.getElementById("selectedEmpSummary");
     if (!summaryCard) return;
+    summaryCard.style.display = "block";
 
     const isAr = i18n.lang() === "ar";
     const riskBadge = badgeHTML(emp.level);
@@ -298,7 +297,7 @@
     summaryCard.innerHTML = `
       <div class="emp-preview-header">
         <div style="display:flex; align-items:center; gap:0.5rem;">
-          <div style="font-size:1.4rem; background:#ffffff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid #e2e8f0;">
+          <div class="emp-preview-avatar">
             👤
           </div>
           <div>
@@ -329,7 +328,7 @@
         </div>
         <div class="emp-metric-mini-item">
           <span>${isAr ? "ساعات إضافية" : "Weekly OT"}</span>
-          <strong style="${emp.overtime_hours_week > 8 ? 'color:#ef4444;' : ''}">${emp.overtime_hours_week ? `${emp.overtime_hours_week}h` : "0h"}</strong>
+          <strong style="${emp.overtime_hours_week > 8 ? 'color:var(--red);' : ''}">${emp.overtime_hours_week ? `${emp.overtime_hours_week}h` : "0h"}</strong>
         </div>
         <div class="emp-metric-mini-item">
           <span>${isAr ? "المهام" : "Tasks"}</span>
@@ -373,7 +372,7 @@
       renderSentTable();
     } catch (err) {
       console.warn("Could not load sent interventions:", err);
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#ef4444;">Could not load requests.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--red);">Could not load requests.</td></tr>`;
     }
   }
 
@@ -415,8 +414,8 @@
             <div style="font-size:0.75rem; color:var(--muted);">${escapeHTML(req.employee_code)}</div>
           </td>
           <td><strong>${typeLabel}</strong></td>
-          <td style="max-width:300px; white-space:normal; font-size:0.85rem; color:#475569; line-height:1.4;">
-            ${req.details ? escapeHTML(req.details) : `<span style="color:#94a3b8; font-style:italic;">—</span>`}
+          <td style="max-width:300px; white-space:normal; font-size:0.85rem; line-height:1.4;">
+            ${req.details ? escapeHTML(req.details) : `<span style="color:var(--muted); font-style:italic;">—</span>`}
           </td>
           <td>${statusBadge}</td>
           <td style="font-size:0.8rem; color:var(--muted);">${escapeHTML(req.created_at)}</td>
@@ -480,7 +479,7 @@
 
     } catch (err) {
       console.error(err);
-      statusMsg.style.color = "#ef4444";
+      statusMsg.style.color = "var(--red)";
       statusMsg.textContent = `❌ ${err.message}`;
     } finally {
       btn.disabled = false;

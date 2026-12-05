@@ -29,14 +29,23 @@ const TRANSLATIONS = {
     dash_medium:          "Moderate Workload",
     dash_high:            "Critical Burnout Risk 🔴",
     dash_kpi_avg_hours:   "Daily Hours Avg",
+    dash_kpi_avg_hours_sub:"Benchmark: 8.0h",
     dash_kpi_avg_ot:      "Weekly Overtime Avg",
+    dash_kpi_avg_ot_sub:  "Over standard 40h/wk",
     dash_kpi_avg_tasks:   "Avg Active Tasks",
+    dash_kpi_avg_tasks_sub:"Concurrent assignments",
     dash_kpi_avg_score:   "Workforce Risk Index",
+    dash_kpi_avg_score_sub:"AI composite fatigue index",
     dash_chart_dist:      "Risk Level Distribution",
     dash_chart_bar:       "Employees by Risk Category",
     dash_chart_benchmark: "Workload Benchmark by Risk Group",
+    dash_badge_live:      "Live",
+    dash_badge_hours_wk:  "Hours / Wk",
     dash_watchlist_title: "🚨 Critical Attention Watchlist",
     dash_watchlist_sub:   "Employees with highest burnout probability requiring immediate workload rebalancing",
+    dash_watchlist_empty: "✅ Excellent! No employees currently at critical burnout risk.",
+    dash_inspect_watchlist:"Inspect Watchlist ↓",
+    dash_ai_insights:     "AI Executive Recommendations",
     dash_col_emp:         "Employee",
     dash_col_score:       "Risk Score",
     dash_col_ot:          "Overtime",
@@ -264,14 +273,23 @@ const TRANSLATIONS = {
     dash_medium:          "عبء عمل متوسط",
     dash_high:            "خطر احتراق مرتفع 🔴",
     dash_kpi_avg_hours:   "متوسط ساعات العمل اليومية",
+    dash_kpi_avg_hours_sub:"المعيار: 8.0 ساعات/يوم",
     dash_kpi_avg_ot:      "متوسط الساعات الإضافية أسبوعياً",
+    dash_kpi_avg_ot_sub:  "فوق المعدل القياسي 40 ساعة/أسبوع",
     dash_kpi_avg_tasks:   "متوسط المهام المسندة",
+    dash_kpi_avg_tasks_sub:"المهام النشطة المتزامنة",
     dash_kpi_avg_score:   "مؤشر المخاطر العام للمؤسسة",
+    dash_kpi_avg_score_sub:"مؤشر الإجهاد المركب بالذكاء الاصطناعي",
     dash_chart_dist:      "توزيع مستويات الخطر",
     dash_chart_bar:       "عدد الموظفين حسب فئة الخطر",
     dash_chart_benchmark: "مقارنة أعباء العمل ومؤشرات الإجهاد",
+    dash_badge_live:      "مباشر",
+    dash_badge_hours_wk:  "ساعة / أسبوع",
     dash_watchlist_title: "🚨 قائمة المتابعة الفورية (أعلى الموظفين عرضة للاحتراق)",
     dash_watchlist_sub:   "موظفون بحاجة لتدخل وتخفيف أعباء فوري من إدارة الموارد البشرية",
+    dash_watchlist_empty: "✅ ممتاز! لا يوجد موظفون في منطقة الخطر الحرج حالياً.",
+    dash_inspect_watchlist:"فحص قائمة المتابعة ↓",
+    dash_ai_insights:     "توصيات الذكاء الاصطناعي التنفيذية",
     dash_col_emp:         "الموظف",
     dash_col_score:       "مؤشر الخطر",
     dash_col_ot:          "الإضافي",
@@ -532,12 +550,15 @@ function applyLanguage() {
   });
 
   // Update the lang toggle button and logout button text & icons
+  const globeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+  const logoutIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+
   document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.innerHTML = `<span class="nav-btn-icon">🌐</span> <span>${currentLang === "en" ? "العربية" : "English"}</span>`;
+    btn.innerHTML = `<span class="nav-btn-icon">${globeIcon}</span><span>${currentLang === "en" ? "العربية" : "English"}</span>`;
   });
 
   document.querySelectorAll(".btn-nav-logout").forEach(btn => {
-    btn.innerHTML = `<span class="nav-btn-icon">🚪</span> <span>${currentLang === "en" ? "Logout" : "تسجيل الخروج"}</span>`;
+    btn.innerHTML = `<span class="nav-btn-icon">${logoutIcon}</span><span>${currentLang === "en" ? "Logout" : "تسجيل الخروج"}</span>`;
   });
 
   // Dispatch event so page-specific JS can react

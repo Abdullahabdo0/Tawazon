@@ -7,20 +7,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
 </head>
 <body>
 
 <nav>
   <div class="nav-start">
     <a href="index.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span> <span class="brand-role">(Admin)</span></a>
-    <a href="index.html"           data-i18n="nav_dashboard">Dashboard</a>
-    <a href="employees.html"       data-i18n="nav_employees" class="active">Employees</a>
-    <a href="interventions.html"   data-i18n="nav_interventions">Support & Interventions</a>
+    <a href="index.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+    <a href="employees.html" class="nav-link active">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span data-i18n="nav_employees">Employees</span>
+    </a>
+    <a href="interventions.html" class="nav-link">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+      <span data-i18n="nav_interventions">Support & Interventions</span>
+    </a>
   </div>
   <div class="nav-end">
-    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
-    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon">🚪</span> <span>Logout</span></button>
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>العربية</span></button>
+    <button class="theme-toggle" type="button" onclick="THEME.toggle()" aria-label="Switch to dark mode"></button>
+    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span>Logout</span></button>
   </div>
 </nav>
 
@@ -100,17 +111,17 @@
             <label data-i18n="auth_password">Password (To give employee) *</label>
             <input type="text" id="addPassword" placeholder="e.g. pass1234" required />
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-            <div class="form-group">
-              <label data-i18n="emp_col_gender">Gender *</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:end;">
+            <div class="form-group" style="min-width:0;">
+              <label for="addGender" data-i18n="emp_col_gender">Gender *</label>
               <select id="addGender" required>
                 <option value="" disabled selected data-i18n="emp_gender_select">Select Gender...</option>
                 <option value="ذكر" data-i18n="gender_male">Male (ذكر)</option>
                 <option value="أنثى" data-i18n="gender_female">Female (أنثى)</option>
               </select>
             </div>
-            <div class="form-group">
-              <label data-i18n="emp_col_age">Age *</label>
+            <div class="form-group" style="min-width:0;">
+              <label for="addAge" data-i18n="emp_col_age">Age *</label>
               <input type="number" id="addAge" min="18" max="75" placeholder="e.g. 28" required />
             </div>
           </div>
@@ -138,7 +149,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label data-i18n="emp_col_id">Employee ID</label>
-            <input type="text" id="editEmployeeId" disabled style="background:#f1f5f9; cursor:not-allowed;" />
+            <input type="text" id="editEmployeeId" disabled style="cursor:not-allowed;" />
           </div>
           <div class="form-group">
             <label data-i18n="auth_fullname">Full Name *</label>
@@ -277,7 +288,7 @@
       console.error(err);
       document.getElementById("empError").classList.add("show");
       document.getElementById("tableContainer").innerHTML =
-        `<p style="padding:1rem;color:#ef4444;">${i18n.t("emp_api_error")}</p>`;
+        `<p style="padding:1rem;color:var(--red);">${i18n.t("emp_api_error")}</p>`;
     }
   }
 

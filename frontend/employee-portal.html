@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205b" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <style>
     .user-badge-header {
@@ -23,7 +24,7 @@
       gap: 1rem;
     }
     .user-info h2 { font-size: 1.25rem; font-weight: 800; color: #1e3a8a; }
-    .user-info p { color: #3b82f6; font-size: .88rem; margin-top: .2rem; }
+    .user-info p { color: #A05310; font-size: .88rem; margin-top: .2rem; }
     .btn-logout {
       background: #fee2e2;
       color: #991b1b;
@@ -67,9 +68,10 @@
     <a href="employee-portal.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span></a>
   </div>
   <div class="nav-end">
-    <span style="color:#94a3b8; font-size:.88rem; font-weight:600; margin-inline-end:.5rem;" id="navUserName"></span>
-    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon">🌐</span> <span>العربية</span></button>
-    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon">🚪</span> <span>Logout</span></button>
+    <span class="nav-user-name" id="navUserName"></span>
+    <button class="lang-btn" onclick="i18n.toggle()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>العربية</span></button>
+    <button class="theme-toggle" type="button" onclick="THEME.toggle()" aria-label="Switch to dark mode"></button>
+    <button class="btn-nav-logout" onclick="AUTH.logout()"><span class="nav-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span>Logout</span></button>
   </div>
 </nav>
 
@@ -90,7 +92,7 @@
   <div class="card" id="interventionCard" style="margin-bottom:2rem; border-inline-start:5px solid var(--blue);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem;">
       <div style="display:flex; align-items:center; gap:.75rem;">
-        <span style="font-size:1.8rem; background:#eff6ff; width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; border:1px solid #bfdbfe;">💌</span>
+        <span class="portal-interv-icon">💌</span>
         <div>
           <h3 style="font-size:1.2rem; font-weight:800; color:var(--text); margin:0;" data-i18n="portal_interv_title">HR Wellness & Support Requests</h3>
           <p style="font-size:.84rem; color:var(--muted); margin:.2rem 0 0 0;" data-i18n="portal_interv_sub">Supportive interventions and wellness actions initiated by HR for your work-life balance</p>
@@ -220,8 +222,8 @@
     </div>
 
     <!-- Trend Chart Container -->
-    <div id="chartContainer" style="margin-bottom:1.5rem; background:#f8fafc; padding:1.25rem; border-radius:12px; border:1px solid #e2e8f0; display:none;">
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem; color:#1e293b;" data-i18n="portal_chart_title">
+    <div id="chartContainer" class="trend-chart-box" style="display:none;">
+      <h4 data-i18n="portal_chart_title">
         📈 مسار وتطور مؤشر الإرهاق عبر التقييمات (Burnout Risk Score Trend)
       </h4>
       <div style="height:220px; position:relative;">
@@ -273,6 +275,7 @@
       if (history.length > 0) {
         const latest = history[0];
         _cachedLatest = latest;
+        _cachedHistory = history;
         displayDiagnosis(latest);
 
         // Pre-fill form inputs with latest data so employee can easily update
@@ -285,13 +288,11 @@
 
         renderHistoryList(history);
       } else {
+        _cachedHistory = [];
         const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
         const badge = document.getElementById("currentRiskBadge");
         badge.textContent = isAr ? "لم يتم التقييم بعد (بانتظار إدخال بياناتك)" : "Not Assessed Yet (Awaiting Assessment)";
-        badge.className = "badge";
-        badge.style.background = "#f1f5f9";
-        badge.style.color = "#64748b";
-        badge.style.border = "1px solid #cbd5e1";
+        badge.className = "badge badge-unassessed";
 
         const card = document.getElementById("diagnosisResult");
         if (card) card.classList.remove("show");
@@ -333,8 +334,8 @@
     const wellnessCard = document.getElementById("wellnessCard");
     document.getElementById("wellnessTitle").textContent = i18n.t("wellness_title");
 
-    const tipColors = { high: "#ef4444", medium: "#f59e0b", low: "#10b981" };
-    wellnessCard.style.borderLeft = `4px solid ${tipColors[lvl] || "#3b82f6"}`;
+    const tipColors = { high: "var(--red)", medium: "var(--yellow)", low: "var(--green)" };
+    wellnessCard.style.borderInlineStart = `4px solid ${tipColors[lvl] || "var(--primary)"}`;
 
     if (Array.isArray(tips) && tips.length > 0) {
       document.getElementById("wellnessList").innerHTML = tips.map(tip =>
@@ -351,7 +352,7 @@
 
   function renderTrendChart(history) {
     const chartCard = document.getElementById("chartContainer");
-    if (!history || history.length < 2) {
+    if (!history || history.length < 2 || typeof Chart === "undefined") {
       chartCard.style.display = "none";
       return;
     }
@@ -367,15 +368,25 @@
       _trendChartInstance.destroy();
     }
 
+    const isAr = i18n.lang() === "ar";
+    const isDarkTheme = document.documentElement.dataset.theme === "dark";
+    const styles = getComputedStyle(document.documentElement);
+    const cssVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
     const latestScore = scores[scores.length - 1];
-    const lineColor = latestScore >= 67 ? "#ef4444" : latestScore >= 34 ? "#f59e0b" : "#10b981";
+    const lineColor = latestScore >= 67
+      ? cssVar("--red", isDarkTheme ? "#DF5D6F" : "#942738")
+      : latestScore >= 34
+        ? cssVar("--yellow", isDarkTheme ? "#E8B44C" : "#B86B18")
+        : cssVar("--green", isDarkTheme ? "#45B386" : "#2A6F55");
+    const chartText = cssVar("--chart-text", isDarkTheme ? "#F7F1E6" : "#33404B");
+    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(218, 192, 144, 0.12)" : "#E7DDCD");
 
     _trendChartInstance = new Chart(ctx, {
       type: "line",
       data: {
         labels: labels,
         datasets: [{
-          label: i18n.lang() === "ar" ? "درجة الخطر (%)" : "Risk Score (%)",
+          label: isAr ? "درجة الخطر (%)" : "Risk Score (%)",
           data: scores,
           borderColor: lineColor,
           backgroundColor: lineColor + "22",
@@ -393,17 +404,33 @@
           y: {
             min: 0,
             max: 100,
-            ticks: {
+            border: { display: false },
+            grid: { color: chartGrid },
+            ticks: { color: chartText,
               callback: val => val + "%"
-            },
-            grid: { color: "#f1f5f9" }
+            }
           },
           x: {
-            grid: { display: false }
+            border: { display: false },
+            grid: { display: false },
+            ticks: { color: chartText }
           }
         },
         plugins: {
-          legend: { display: false }
+          legend: { display: false },
+          tooltip: {
+            rtl: isAr,
+            textDirection: isAr ? "rtl" : "ltr",
+            titleAlign: isAr ? "right" : "left",
+            bodyAlign: isAr ? "right" : "left",
+            backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#111920" : "#FFFFFF"),
+            borderColor: cssVar("--chart-tooltip-border", isDarkTheme ? "rgba(222, 199, 155, 0.44)" : "#DAC090"),
+            borderWidth: 1,
+            titleColor: cssVar("--chart-tooltip-title", isDarkTheme ? "#FFFDF9" : "#1F2933"),
+            bodyColor: cssVar("--chart-tooltip-body", isDarkTheme ? "#DDE5E7" : "#33404B"),
+            padding: 10,
+            cornerRadius: 8,
+          }
         }
       }
     });
@@ -511,10 +538,10 @@
       if (badgeContainer) {
         if (pendingCount > 0) {
           const isAr = i18n.lang() === "ar";
-          badgeContainer.innerHTML = `<span class="badge" style="background:#fee2e2; color:#dc2626; font-weight:800; padding:.4rem .8rem; border-radius:8px; font-size:.85rem;">🔔 ${pendingCount} ${isAr ? "مبادرة تتطلب تأكيدك" : "Pending Action"}</span>`;
+          badgeContainer.innerHTML = `<span class="badge badge-high" style="font-weight:800; padding:.4rem .8rem; border-radius:8px; font-size:.85rem;">🔔 ${pendingCount} ${isAr ? "مبادرة تتطلب تأكيدك" : "Pending Action"}</span>`;
         } else if (requests.length > 0) {
           const isAr = i18n.lang() === "ar";
-          badgeContainer.innerHTML = `<span class="badge" style="background:#dcfce7; color:#15803d; font-weight:700; padding:.4rem .8rem; border-radius:8px; font-size:.82rem;">✅ ${isAr ? "جميع المبادرات مكتملة" : "All Acknowledged"}</span>`;
+          badgeContainer.innerHTML = `<span class="badge badge-low" style="font-weight:700; padding:.4rem .8rem; border-radius:8px; font-size:.82rem;">✅ ${isAr ? "جميع المبادرات مكتملة" : "All Acknowledged"}</span>`;
         } else {
           badgeContainer.innerHTML = "";
         }
@@ -551,8 +578,8 @@
                   ${statusBadge}
                 </div>
 
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1rem; margin-bottom:0.75rem; font-size:0.92rem; color:#334155; line-height:1.6;">
-                  ${req.details ? escapeHTML(req.details) : `<span style="color:#94a3b8; font-style:italic;">${isAr ? "لا توجد ملاحظات إضافية" : "No additional notes provided"}</span>`}
+                <div class="initiative-details-box">
+                  ${req.details ? escapeHTML(req.details) : `<span style="color:var(--muted); font-style:italic;">${isAr ? "لا توجد ملاحظات إضافية" : "No additional notes provided"}</span>`}
                 </div>
 
                 <div style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
@@ -571,7 +598,7 @@
                   </button>
                 </div>
               ` : `
-                <div style="align-self:center; font-size:0.85rem; color:#15803d; font-weight:700; background:#dcfce7; padding:0.45rem 0.9rem; border-radius:8px; border:1px solid #bbf7d0;">
+                <div class="initiative-confirmed-note">
                   ✓ ${isAr ? "تم إشعار الـ HR باستلامك المبادرة" : "HR notified of confirmation"}
                 </div>
               `}
@@ -611,11 +638,21 @@
   }
 
   let _cachedLatest = null;
+  let _cachedHistory = [];
 
   document.addEventListener("langchange", () => {
     loadEmployeeInterventions();
     if (_cachedLatest) {
       displayDiagnosis(_cachedLatest);
+    }
+    if (_cachedHistory.length >= 2) {
+      renderTrendChart(_cachedHistory);
+    }
+  });
+
+  document.addEventListener("themechange", () => {
+    if (_cachedHistory.length >= 2) {
+      renderTrendChart(_cachedHistory);
     }
   });
 
