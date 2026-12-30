@@ -37,9 +37,6 @@ Desktop.ini
 *.tmp
 *.log
 
-# Documentation and presentation files (kept locally, excluded from GitHub)
-docs/
-
 # Non-core scripts (presentations, docs, and logo helpers kept locally; keep only DB/Data/Audit/Pipeline scripts)
 scripts/*
 !scripts/apply_test_dataset_to_db.py
