@@ -6,15 +6,19 @@
   <title>Tawazon — Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=20261205b" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=20261230f" />
+  <script src="js/theme.js?v=20261230e"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261230e" />
   <style>
     body {
       background: radial-gradient(circle at 50% -10%, #F5EEDC 0%, #F9F7F4 60%, #F9F7F4 100%);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+
+    html[data-theme="dark"] body {
+      background: radial-gradient(circle at 50% -10%, #1B3461 0%, #0E1B33 60%, #0A1428 100%);
     }
 
     .auth-wrapper {

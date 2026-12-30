@@ -6,9 +6,9 @@
   <title>Tawazon — Executive Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=20261205b" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=20261230f" />
+  <script src="js/theme.js?v=20261230e"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261230e" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -337,9 +337,9 @@
     const isDarkTheme = document.documentElement.dataset.theme === "dark";
     const styles = getComputedStyle(document.documentElement);
     const cssVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
-    const chartText = cssVar("--chart-text", isDarkTheme ? "#F7F1E6" : "#33404B");
-    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(218, 192, 144, 0.12)" : "#E7DDCD");
-    const chartSurface = cssVar("--card", isDarkTheme ? "#223039" : "#FFFFFF");
+    const chartText = cssVar("--chart-text", isDarkTheme ? "#F5F7FA" : "#33404B");
+    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(179, 196, 220, 0.14)" : "#E7DDCD");
+    const chartSurface = cssVar("--card", isDarkTheme ? "#152645" : "#FFFFFF");
     const chartRiskColors = [
       cssVar("--green", isDarkTheme ? "#45B386" : "#2A6F55"),
       cssVar("--yellow", isDarkTheme ? "#E8B44C" : "#B86B18"),
@@ -355,7 +355,7 @@
       textDirection: isAr ? "rtl" : "ltr",
       titleAlign: isAr ? "right" : "left",
       bodyAlign: isAr ? "right" : "left",
-      backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#111920" : "#FFFFFF"),
+      backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#0A1529" : "#FFFFFF"),
       borderColor: cssVar("--chart-tooltip-border", isDarkTheme ? "rgba(222, 199, 155, 0.44)" : "#DAC090"),
       borderWidth: 1,
       titleColor: cssVar("--chart-tooltip-title", isDarkTheme ? "#FFFDF9" : "#1F2933"),

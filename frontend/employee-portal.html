@@ -6,44 +6,22 @@
   <title>Tawazon — Employee Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=20261205b" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=20261230f" />
+  <script src="js/theme.js?v=20261230e"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261230e" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <style>
-    .user-badge-header {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .user-info h2 { font-size: 1.25rem; font-weight: 800; color: #1e3a8a; }
-    .user-info p { color: #A05310; font-size: .88rem; margin-top: .2rem; }
-    .btn-logout {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #f87171;
-      padding: .45rem 1rem;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: .85rem;
-    }
-    .btn-logout:hover { background: #fca5a5; }
+    .user-info h2 { font-size: 1.25rem; font-weight: 800; color: var(--text); margin: 0; }
+    .user-info p { color: var(--primary); font-size: .88rem; margin-top: .2rem; font-weight: 600; }
 
     /* History table */
     .history-card {
       margin-top: 2rem;
-      background: #ffffff;
+      background: var(--card);
       border-radius: var(--radius);
       padding: 1.5rem;
       border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
     .history-card h3 {
       font-size: 1.1rem;
@@ -54,6 +32,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: .75rem;
       padding: .75rem 0;
       border-bottom: 1px solid var(--border);
       font-size: .9rem;
@@ -66,6 +46,15 @@
 <nav>
   <div class="nav-start">
     <a href="employee-portal.html" class="nav-brand"><img src="assets/logo.png" alt="Tawazon Logo" class="brand-logo-img" /><span class="brand-tawa">Tawa</span><span class="brand-zon">zon</span></a>
+    <a href="#profile" class="nav-link active" id="navTabProfile" onclick="event.preventDefault(); switchPortalTab('profile');">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <span data-i18n="portal_tab_profile_title">Profile & Requests</span>
+      <span class="nav-link-badge" id="navProfileBadge" style="display:none;"></span>
+    </a>
+    <a href="#assessment" class="nav-link" id="navTabAssess" onclick="event.preventDefault(); switchPortalTab('assessment');">
+      <span class="nav-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg></span>
+      <span data-i18n="portal_tab_assess_title">Burnout Assessment</span>
+    </a>
   </div>
   <div class="nav-end">
     <span class="nav-user-name" id="navUserName"></span>
@@ -76,194 +65,298 @@
 </nav>
 
 <main>
-  <!-- User Profile Header -->
-  <div class="user-badge-header">
-    <div class="user-info">
-      <h2 id="profileFullName">—</h2>
-      <p id="profileUsername">@—</p>
-      <p id="profileMeta" style="color:var(--muted); font-size:.85rem; margin-top:.2rem;"></p>
-    </div>
-    <div>
-      <span class="badge" id="currentRiskBadge" style="font-size:.9rem; padding:.5rem 1rem;">جاري التحميل...</span>
-    </div>
-  </div>
-
-  <!-- HR Support & Wellness Requests Section -->
-  <div class="card" id="interventionCard" style="margin-bottom:2rem; border-inline-start:5px solid var(--blue);">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1.25rem;">
-      <div style="display:flex; align-items:center; gap:.75rem;">
-        <span class="portal-interv-icon">💌</span>
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SECTION 1: PROFILE + LEAVE / SUPPORT REQUESTS LOG
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <section id="portalProfileSection">
+    <!-- Clean Employee Profile Card -->
+    <div class="portal-profile-card">
+      <div class="portal-profile-header">
+        <div class="portal-profile-identity">
+          <div class="portal-avatar-circle" id="profileAvatarInitials">👤</div>
+          <h2 class="portal-profile-heading" data-i18n="portal_profile_sec_personal">Personal & Account Information</h2>
+        </div>
         <div>
-          <h3 style="font-size:1.2rem; font-weight:800; color:var(--text); margin:0;" data-i18n="portal_interv_title">HR Wellness & Support Requests</h3>
-          <p style="font-size:.84rem; color:var(--muted); margin:.2rem 0 0 0;" data-i18n="portal_interv_sub">Supportive interventions and wellness actions initiated by HR for your work-life balance</p>
+          <span class="badge" id="currentRiskBadge" style="font-size:.82rem; padding:.38rem .85rem;">...</span>
         </div>
       </div>
-      <div id="portalIntervBadgeContainer">
-        <!-- Dynamic badge indicator -->
+
+      <div class="profile-fields-grid">
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_fullname">Full Name</span>
+          <span class="profile-info-value" id="infoFullName">—</span>
+        </div>
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_emp_id">Employee ID</span>
+          <span class="profile-info-value" id="infoEmpCode">—</span>
+        </div>
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_username">Username</span>
+          <span class="profile-info-value" id="infoUsername">—</span>
+        </div>
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_gender">Gender</span>
+          <span class="profile-info-value" id="infoGender">—</span>
+        </div>
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_age">Age</span>
+          <span class="profile-info-value" id="infoAge">—</span>
+        </div>
+        <div class="profile-field-cell">
+          <span class="profile-info-label" data-i18n="portal_lbl_role">Role</span>
+          <span class="profile-info-value" id="infoRole">—</span>
+        </div>
       </div>
     </div>
 
-    <div id="portalIntervList">
-      <p style="color:var(--muted); font-size:.9rem; text-align:center; padding:1.5rem;">Loading support requests...</p>
-    </div>
-  </div>
+    <!-- Clean HR Initiatives & Support Requests Section -->
+    <div class="portal-initiatives-section" id="interventionCard">
+      <div class="portal-initiatives-head">
+        <div class="portal-initiatives-title-row">
+          <h3 class="portal-initiatives-title" data-i18n="portal_interv_title">HR Wellness & Support Requests</h3>
+          <div id="portalIntervBadgeContainer"></div>
+        </div>
 
-  <!-- Assessment & Update Card -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem;">
+        <div class="portal-filter-bar">
+          <div class="portal-filter-pills" role="group" aria-label="Filter support requests">
+            <button type="button" class="portal-pill-btn active" data-filter="all" onclick="setIntervFilter('all')" data-i18n="portal_interv_filter_all">All</button>
+            <button type="button" class="portal-pill-btn" data-filter="pending" onclick="setIntervFilter('pending')" data-i18n="portal_interv_filter_new">Pending</button>
+            <button type="button" class="portal-pill-btn" data-filter="accepted" onclick="setIntervFilter('accepted')" data-i18n="portal_interv_filter_done">Completed</button>
+          </div>
+          <button type="button" class="portal-refresh-btn" onclick="loadEmployeeInterventions()">
+            <span>🔄</span>
+            <span data-i18n="refresh">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="portal-req-list" id="portalIntervList">
+        <div class="portal-req-row" style="justify-content:center; color:var(--muted);" data-i18n="portal_loading">Loading...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SECTION 2: BURNOUT ASSESSMENT, DIAGNOSIS & HISTORY
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <section id="portalAssessmentSection" style="display:none;">
+    <!-- Assessment & Update Card -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem;">
+        <div>
+          <h2 style="font-size:1.3rem; font-weight:800;" id="formHeaderTitle" data-i18n="portal_assess_title">Burnout Assessment & Update</h2>
+          <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem;" data-i18n="portal_assess_sub">
+            Update your work metrics anytime for an accurate AI burnout risk diagnosis.
+          </p>
+        </div>
+      </div>
+
+      <form id="employeeAssessForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="avg_daily_hours" data-i18n="assess_hours_label">Average Daily Hours *</label>
+            <input type="number" id="avg_daily_hours" min="4" max="16" step="0.1" data-i18n-ph="portal_hours_ph" placeholder="e.g. 9.5" required />
+            <span class="hint" data-i18n="assess_hours_hint">Range: 4 – 16 hours/day</span>
+          </div>
+
+          <div class="form-group">
+            <label for="overtime_hours_week" data-i18n="assess_ot_label">Overtime Hours / Week *</label>
+            <input type="number" id="overtime_hours_week" min="0" max="30" step="0.5" data-i18n-ph="portal_ot_ph" placeholder="e.g. 12" required />
+            <span class="hint" data-i18n="assess_ot_hint">Range: 0 – 30 hours/week</span>
+          </div>
+
+          <div class="form-group">
+            <label for="absence_days_month" data-i18n="assess_abs_label">Absence Days (last month) *</label>
+            <input type="number" id="absence_days_month" min="0" max="15" step="1" data-i18n-ph="portal_abs_ph" placeholder="e.g. 2" required />
+            <span class="hint" data-i18n="assess_abs_hint">Range: 0 – 15 days</span>
+          </div>
+
+          <div class="form-group">
+            <label for="late_arrivals_month" data-i18n="assess_late_label">Late Arrivals (last month) *</label>
+            <input type="number" id="late_arrivals_month" min="0" max="20" step="1" data-i18n-ph="portal_late_ph" placeholder="e.g. 3" required />
+            <span class="hint" data-i18n="assess_late_hint">Range: 0 – 20 times</span>
+          </div>
+
+          <div class="form-group">
+            <label for="tasks_assigned" data-i18n="assess_tasks_label">Tasks Assigned *</label>
+            <input type="number" id="tasks_assigned" min="1" max="60" step="1" data-i18n-ph="portal_tasks_ph" placeholder="e.g. 28" required />
+            <span class="hint" data-i18n="assess_tasks_hint">Range: 1 – 60 tasks</span>
+          </div>
+
+          <div class="form-group">
+            <label for="vacation_days_last_year" data-i18n="assess_vac_label">Vacation Days (last year) *</label>
+            <input type="number" id="vacation_days_last_year" min="0" max="30" step="1" data-i18n-ph="portal_vac_ph" placeholder="e.g. 7" required />
+            <span class="hint" data-i18n="assess_vac_hint">Range: 0 – 30 days</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btnSaveAssess" style="width:100%; justify-content:center; margin-top:1rem;">
+          <span id="btnSaveText" data-i18n="portal_save_btn">💾 Save & Update Diagnosis</span>
+          <div class="spinner" id="saveSpinner"></div>
+        </button>
+      </form>
+
+      <div class="alert alert-error" id="formError" style="margin-top:1rem;"></div>
+    </div>
+
+    <!-- Live Diagnosis Result Card -->
+    <div class="result-card" id="diagnosisResult" style="margin-top:2rem;">
+      <!-- Printable Report Header -->
+      <div class="print-only-header">
+        <h2 style="font-size:1.5rem;font-weight:800;color:#1e3a8a;" data-i18n="print_report_title">Tawazon AI — Burnout Risk Diagnostic Report</h2>
+        <p style="color:#64748b;font-size:.9rem;margin-top:.2rem;" data-i18n="print_report_sub">Official AI Workplace Health & Risk Analysis</p>
+        <p style="font-size:.85rem;color:#1e293b;font-weight:700;margin-top:.4rem;" id="printEmployeeName"></p>
+      </div>
+
+      <div class="result-header">
+        <div class="result-score-big" id="resScore">—</div>
+        <div class="result-meta">
+          <h2 id="resLevelText">—</h2>
+          <p data-i18n="assess_result_sub">Burnout Risk Score (0 – 100)</p>
+        </div>
+      </div>
+
+      <div class="result-details">
+        <div class="result-detail-item">
+          <h4 data-i18n="assess_workload_lbl">Workload Probability</h4>
+          <p id="resWorkload">—</p>
+        </div>
+        <div class="result-detail-item">
+          <h4 data-i18n="assess_model_lbl">ML Algorithm</h4>
+          <p id="resModel" data-i18n="portal_model_name" style="color:var(--primary); font-size:1.05rem; font-weight:700;">Random Forest (Tabular ML)</p>
+        </div>
+      </div>
+
       <div>
-        <h2 style="font-size:1.3rem; font-weight:800;" id="formHeaderTitle">تقييم وتحديث الحالة (Burnout Assessment)</h2>
-        <p style="color:var(--muted); font-size:.85rem; margin-top:.2rem;">
-          يمكنك تعبئة وتحديث بياناتك في أي وقت ليقوم الذكاء الاصطناعي بقياس مستوى الإرهاق بدقة.
-        </p>
-      </div>
-    </div>
-
-    <form id="employeeAssessForm" novalidate>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="avg_daily_hours" data-i18n="assess_hours_label">Average Daily Hours *</label>
-          <input type="number" id="avg_daily_hours" min="4" max="16" step="0.1" placeholder="e.g. 9.5" required />
-          <span class="hint" data-i18n="assess_hours_hint">Range: 4 – 16 hours/day</span>
-        </div>
-
-        <div class="form-group">
-          <label for="overtime_hours_week" data-i18n="assess_ot_label">Overtime Hours / Week *</label>
-          <input type="number" id="overtime_hours_week" min="0" max="30" step="0.5" placeholder="e.g. 12" required />
-          <span class="hint" data-i18n="assess_ot_hint">Range: 0 – 30 hours/week</span>
-        </div>
-
-        <div class="form-group">
-          <label for="absence_days_month" data-i18n="assess_abs_label">Absence Days (last month) *</label>
-          <input type="number" id="absence_days_month" min="0" max="15" step="1" placeholder="e.g. 2" required />
-          <span class="hint" data-i18n="assess_abs_hint">Range: 0 – 15 days</span>
-        </div>
-
-        <div class="form-group">
-          <label for="late_arrivals_month" data-i18n="assess_late_label">Late Arrivals (last month) *</label>
-          <input type="number" id="late_arrivals_month" min="0" max="20" step="1" placeholder="e.g. 3" required />
-          <span class="hint" data-i18n="assess_late_hint">Range: 0 – 20 times</span>
-        </div>
-
-        <div class="form-group">
-          <label for="tasks_assigned" data-i18n="assess_tasks_label">Tasks Assigned *</label>
-          <input type="number" id="tasks_assigned" min="1" max="60" step="1" placeholder="e.g. 28" required />
-          <span class="hint" data-i18n="assess_tasks_hint">Range: 1 – 60 tasks</span>
-        </div>
-
-        <div class="form-group">
-          <label for="vacation_days_last_year" data-i18n="assess_vac_label">Vacation Days (last year) *</label>
-          <input type="number" id="vacation_days_last_year" min="0" max="30" step="1" placeholder="e.g. 7" required />
-          <span class="hint" data-i18n="assess_vac_hint">Range: 0 – 30 days</span>
-        </div>
-
-
+        <h4 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.75rem;"
+            data-i18n="assess_reasons_title">Top Contributing Factors</h4>
+        <ul class="reasons-list" id="resReasons"></ul>
       </div>
 
-      <button type="submit" class="btn-primary" id="btnSaveAssess" style="width:100%; justify-content:center; margin-top:1rem;">
-        <span id="btnSaveText">💾 حفظ وتحديث الحالة (Save & Update Diagnosis)</span>
-        <div class="spinner" id="saveSpinner"></div>
+      <!-- Wellness Tips Card -->
+      <div id="wellnessCard" style="display:none; margin-top:1.5rem; background:var(--surface); border-radius:1rem; padding:1.5rem; border:1px solid var(--border);">
+        <h4 id="wellnessTitle" style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text);"></h4>
+        <ul id="wellnessList" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.65rem;"></ul>
+      </div>
+
+      <!-- Export to PDF Button -->
+      <button type="button" class="btn-export-pdf" onclick="triggerEmployeePrint()">
+        📄 <span data-i18n="btn_export_pdf">Print PDF Report</span>
       </button>
-    </form>
-
-    <div class="alert alert-error" id="formError" style="margin-top:1rem;"></div>
-  </div>
-
-  <!-- Live Diagnosis Result Card -->
-  <div class="result-card" id="diagnosisResult" style="margin-top:2rem;">
-    <!-- Printable Report Header -->
-    <div class="print-only-header">
-      <h2 style="font-size:1.5rem;font-weight:800;color:#1e3a8a;" data-i18n="print_report_title">Tawazon AI — Burnout Risk Diagnostic Report</h2>
-      <p style="color:#64748b;font-size:.9rem;margin-top:.2rem;" data-i18n="print_report_sub">Official AI Workplace Health & Risk Analysis</p>
-      <p style="font-size:.85rem;color:#1e293b;font-weight:700;margin-top:.4rem;" id="printEmployeeName"></p>
     </div>
 
-    <div class="result-header">
-      <div class="result-score-big" id="resScore">—</div>
-      <div class="result-meta">
-        <h2 id="resLevelText">—</h2>
-        <p data-i18n="assess_result_sub">Burnout Risk Score (0 – 100)</p>
+    <!-- Assessment History Section -->
+    <div class="history-card" id="historyCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
+        <h3 style="margin:0;" data-i18n="portal_history_title">📜 Assessment History & Risk Trend</h3>
+      </div>
+
+      <!-- Trend Chart Container -->
+      <div id="chartContainer" class="trend-chart-box" style="display:none;">
+        <h4 data-i18n="portal_chart_title">
+          📈 Burnout Risk Score Trend Over Time
+        </h4>
+        <div style="height:220px; position:relative;">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div id="historyList">
+        <p style="color:var(--muted); font-size:.9rem;" data-i18n="portal_loading">Loading...</p>
       </div>
     </div>
-
-    <div class="result-details">
-      <div class="result-detail-item">
-        <h4 data-i18n="assess_workload_lbl">Workload Probability</h4>
-        <p id="resWorkload">—</p>
-      </div>
-      <div class="result-detail-item">
-        <h4 data-i18n="assess_model_lbl">ML Algorithm</h4>
-        <p id="resModel" style="color:var(--primary); font-size:1.05rem; font-weight:700;">Random Forest (Tabular ML)</p>
-      </div>
-    </div>
-
-    <div>
-      <h4 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.75rem;"
-          data-i18n="assess_reasons_title">Top Contributing Factors</h4>
-      <ul class="reasons-list" id="resReasons"></ul>
-    </div>
-
-    <!-- Wellness Tips Card -->
-    <div id="wellnessCard" style="display:none; margin-top:1.5rem; background:var(--surface); border-radius:1rem; padding:1.5rem; border:1px solid var(--border);">
-      <h4 id="wellnessTitle" style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text);"></h4>
-      <ul id="wellnessList" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.65rem;"></ul>
-    </div>
-
-    <!-- Export to PDF Button -->
-    <button type="button" class="btn-export-pdf" onclick="triggerEmployeePrint()">
-      📄 <span data-i18n="btn_export_pdf">Export / Print PDF Report</span>
-    </button>
-  </div>
-
-  <!-- Assessment History Section -->
-  <div class="history-card" id="historyCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
-      <h3 style="margin:0;">📜 سجل التقييمات السابقة وتطور الحالة (Assessment History)</h3>
-    </div>
-
-    <!-- Trend Chart Container -->
-    <div id="chartContainer" class="trend-chart-box" style="display:none;">
-      <h4 data-i18n="portal_chart_title">
-        📈 مسار وتطور مؤشر الإرهاق عبر التقييمات (Burnout Risk Score Trend)
-      </h4>
-      <div style="height:220px; position:relative;">
-        <canvas id="trendChart"></canvas>
-      </div>
-    </div>
-
-    <div id="historyList">
-      <p style="color:var(--muted); font-size:.9rem;">لا توجد تقييمات سابقة مسجلة.</p>
-    </div>
-  </div>
+  </section>
 </main>
 
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/auth.js"></script>
+<script src="js/config.js?v=20261230e"></script>
+<script src="js/app.js?v=20261230e"></script>
+<script src="js/i18n.js?v=20261230e"></script>
+<script src="js/auth.js?v=20261230e"></script>
 <script>
   // Auth Guard
   const currentUser = AUTH.requireLogin();
 
-  document.getElementById("profileFullName").textContent = currentUser.full_name;
-  document.getElementById("profileUsername").textContent = `@${currentUser.username}`;
-  document.getElementById("navUserName").textContent = currentUser.full_name;
+  let _activePortalTab = "profile";
+  let _activeIntervFilter = "all";
+  let _cachedLatest = null;
+  let _cachedHistory = [];
+  let _cachedRequests = [];
+  let _trendChartInstance = null;
 
-  if (document.getElementById("profileMeta")) {
+  function localizedLevelLabel(level) {
+    const lvl = (level || "").toLowerCase();
+    if (lvl === "high") return i18n.t("assess_level_high");
+    if (lvl === "medium") return i18n.t("assess_level_med");
+    return i18n.t("assess_level_low");
+  }
+
+  function switchPortalTab(tab) {
+    _activePortalTab = tab === "assessment" ? "assessment" : "profile";
+    const isProfile = _activePortalTab === "profile";
+
+    const profileSection = document.getElementById("portalProfileSection");
+    const assessSection = document.getElementById("portalAssessmentSection");
+    const navProfile = document.getElementById("navTabProfile");
+    const navAssess = document.getElementById("navTabAssess");
+
+    if (profileSection) profileSection.style.display = isProfile ? "block" : "none";
+    if (assessSection) assessSection.style.display = isProfile ? "none" : "block";
+
+    if (navProfile) navProfile.classList.toggle("active", isProfile);
+    if (navAssess) navAssess.classList.toggle("active", !isProfile);
+
+    if (!isProfile && _cachedHistory.length >= 2) {
+      // Wait one frame so Chart.js measures the now-visible container cleanly.
+      requestAnimationFrame(() => renderTrendChart(_cachedHistory));
+    }
+  }
+
+  function renderProfileInfo() {
+    if (!currentUser) return;
     const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
-    const metaParts = [];
+    const empCode = `EMP${String(currentUser.id).padStart(4, "0")}`;
+
+    // Avatar initials
+    const parts = (currentUser.full_name || "U").trim().split(/\s+/);
+    const initials = parts.slice(0, 2).map(p => p[0] ? p[0].toUpperCase() : "").join("") || "👤";
+    document.getElementById("profileAvatarInitials").textContent = initials;
+    document.getElementById("navUserName").textContent = currentUser.full_name;
+
+    let genderDisplay = "—";
     if (currentUser.gender) {
-      let g = currentUser.gender;
-      if (isAr) {
-        if (g.toLowerCase() === "male" || g === "ذكر") g = "ذكر";
-        else if (g.toLowerCase() === "female" || g === "أنثى") g = "أنثى";
+      const g = currentUser.gender.toLowerCase();
+      if (g === "male" || currentUser.gender === "ذكر") {
+        genderDisplay = isAr ? "ذكر" : "Male";
+      } else if (g === "female" || currentUser.gender === "أنثى") {
+        genderDisplay = isAr ? "أنثى" : "Female";
+      } else {
+        genderDisplay = currentUser.gender;
       }
-      metaParts.push(g);
     }
-    if (currentUser.age) {
-      metaParts.push(isAr ? `${currentUser.age} سنة` : `${currentUser.age} yrs`);
+
+    const ageDisplay = currentUser.age
+      ? (isAr ? `${currentUser.age} سنة` : `${currentUser.age} yrs`)
+      : "—";
+
+    const roleDisplay = currentUser.role === "admin"
+      ? (isAr ? "مسؤول موارد بشرية" : "HR Admin")
+      : i18n.t("portal_role_employee");
+
+    document.getElementById("infoFullName").textContent = currentUser.full_name || "—";
+    document.getElementById("infoEmpCode").textContent = empCode;
+    document.getElementById("infoUsername").textContent = `@${currentUser.username}`;
+    document.getElementById("infoGender").textContent = genderDisplay;
+    document.getElementById("infoAge").textContent = ageDisplay;
+    document.getElementById("infoRole").textContent = roleDisplay;
+
+    const badge = document.getElementById("currentRiskBadge");
+    if (badge && badge.textContent.trim() === "...") {
+      badge.textContent = i18n.t("portal_loading");
     }
-    document.getElementById("profileMeta").textContent = metaParts.join(" • ");
+  }
+
+  function renderProfileWorkloadMetrics() {
+    // Kept as a no-op helper for backwards compatibility
   }
 
   async function loadUserHistory() {
@@ -277,6 +370,7 @@
         _cachedLatest = latest;
         _cachedHistory = history;
         displayDiagnosis(latest);
+        renderProfileWorkloadMetrics(latest);
 
         // Pre-fill form inputs with latest data so employee can easily update
         document.getElementById("avg_daily_hours").value = latest.avg_daily_hours;
@@ -288,33 +382,46 @@
 
         renderHistoryList(history);
       } else {
+        _cachedLatest = null;
         _cachedHistory = [];
-        const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
-        const badge = document.getElementById("currentRiskBadge");
-        badge.textContent = isAr ? "لم يتم التقييم بعد (بانتظار إدخال بياناتك)" : "Not Assessed Yet (Awaiting Assessment)";
-        badge.className = "badge badge-unassessed";
-
-        const card = document.getElementById("diagnosisResult");
-        if (card) card.classList.remove("show");
-
-        const historyContainer = document.getElementById("historyList");
-        if (historyContainer) {
-          historyContainer.innerHTML = `<p style="color:var(--muted); font-size:.9rem; padding:0.5rem 0;">${isAr ? "لم يتم إجراء أي تقييم بعد. يرجى تعبئة مؤشرات ساعات العمل وملاحظاتك أعلاه ثم الضغط على زر الحفظ لقياس مستوى الخطر فوراً." : "No assessment recorded yet. Please fill your daily hours above and click Save to compute your burnout diagnosis."}</p>`;
-        }
+        renderProfileWorkloadMetrics(null);
+        renderUnassessedState();
       }
     } catch (err) {
       console.error(err);
     }
   }
 
+  function renderUnassessedState() {
+    const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
+    const badge = document.getElementById("currentRiskBadge");
+    if (badge) {
+      badge.textContent = isAr ? "لم يتم التقييم بعد" : "Not Assessed Yet";
+      badge.className = "badge badge-unassessed";
+    }
+
+    const card = document.getElementById("diagnosisResult");
+    if (card) card.classList.remove("show");
+
+    const historyContainer = document.getElementById("historyList");
+    if (historyContainer) {
+      historyContainer.innerHTML = `<p style="color:var(--muted); font-size:.9rem; padding:0.5rem 0;">${isAr ? "لم يتم إجراء أي تقييم بعد. يرجى تعبئة مؤشرات ساعات العمل أعلاه ثم الضغط على زر الحفظ لقياس مستوى الخطر فوراً." : "No assessment recorded yet. Please fill your daily hours above and click Save to compute your burnout diagnosis."}</p>`;
+    }
+  }
+
   function displayDiagnosis(data) {
+    const isAr = typeof i18n !== "undefined" && i18n.lang() === "ar";
     const card = document.getElementById("diagnosisResult");
     const lvl  = data.level.toLowerCase();
     card.className = `result-card show ${lvl}`;
 
-    // Top badge
+    const levelLabel = localizedLevelLabel(data.level);
+
+    // Top badge in profile card
     const badge = document.getElementById("currentRiskBadge");
-    badge.textContent = `الحالة الحالية: ${data.level} Risk (${data.risk_score}%)`;
+    badge.textContent = isAr
+      ? `الحالة الحالية: ${levelLabel} (${data.risk_score}%)`
+      : `Current Status: ${levelLabel} (${data.risk_score}%)`;
     badge.className = `badge badge-${lvl}`;
 
     // Score & Level
@@ -323,7 +430,7 @@
     scoreEl.className = `result-score-big ${lvl}`;
 
     const icon = lvl === "high" ? "🔴" : lvl === "medium" ? "🟡" : "🟢";
-    document.getElementById("resLevelText").textContent = `${icon} ${data.level} Risk`;
+    document.getElementById("resLevelText").textContent = `${icon} ${levelLabel}`;
     document.getElementById("resWorkload").textContent = `${(data.workload_probability * 100).toFixed(1)}%`;
 
     document.getElementById("resReasons").innerHTML =
@@ -348,8 +455,6 @@
     }
   }
 
-  let _trendChartInstance = null;
-
   function renderTrendChart(history) {
     const chartCard = document.getElementById("chartContainer");
     if (!history || history.length < 2 || typeof Chart === "undefined") {
@@ -360,7 +465,7 @@
 
     // Chronological order (oldest to newest)
     const chronological = [...history].reverse();
-    const labels = chronological.map(item => item.created_at ? item.created_at.split(" ")[0] : "Assessment");
+    const labels = chronological.map(item => item.created_at ? item.created_at.split(" ")[0] : "—");
     const scores = chronological.map(item => item.risk_score);
 
     const ctx = document.getElementById("trendChart").getContext("2d");
@@ -378,8 +483,8 @@
       : latestScore >= 34
         ? cssVar("--yellow", isDarkTheme ? "#E8B44C" : "#B86B18")
         : cssVar("--green", isDarkTheme ? "#45B386" : "#2A6F55");
-    const chartText = cssVar("--chart-text", isDarkTheme ? "#F7F1E6" : "#33404B");
-    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(218, 192, 144, 0.12)" : "#E7DDCD");
+    const chartText = cssVar("--chart-text", isDarkTheme ? "#F5F7FA" : "#33404B");
+    const chartGrid = cssVar("--chart-grid", isDarkTheme ? "rgba(179, 196, 220, 0.14)" : "#E7DDCD");
 
     _trendChartInstance = new Chart(ctx, {
       type: "line",
@@ -423,7 +528,7 @@
             textDirection: isAr ? "rtl" : "ltr",
             titleAlign: isAr ? "right" : "left",
             bodyAlign: isAr ? "right" : "left",
-            backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#111920" : "#FFFFFF"),
+            backgroundColor: cssVar("--chart-tooltip-bg", isDarkTheme ? "#0A1529" : "#FFFFFF"),
             borderColor: cssVar("--chart-tooltip-border", isDarkTheme ? "rgba(222, 199, 155, 0.44)" : "#DAC090"),
             borderWidth: 1,
             titleColor: cssVar("--chart-tooltip-title", isDarkTheme ? "#FFFDF9" : "#1F2933"),
@@ -437,16 +542,19 @@
   }
 
   function renderHistoryList(history) {
-    renderTrendChart(history);
+    if (_activePortalTab === "assessment") {
+      renderTrendChart(history);
+    }
+    const isAr = i18n.lang() === "ar";
     const container = document.getElementById("historyList");
     container.innerHTML = history.map(item => `
       <div class="history-item">
         <div>
-          <strong>${item.created_at}</strong> — 
-          <span>ساعات العمل: ${item.avg_daily_hours}h | أوفرتايم: ${item.overtime_hours_week}h</span>
+          <strong>${escapeHTML(item.created_at)}</strong> — 
+          <span>${isAr ? `ساعات العمل: ${item.avg_daily_hours} س | أوفرتايم: ${item.overtime_hours_week} س` : `Daily Hours: ${item.avg_daily_hours}h | Overtime: ${item.overtime_hours_week}h`}</span>
         </div>
         <div style="display:flex; align-items:center; gap:1rem;">
-          <span style="font-weight:700;">Score: ${item.risk_score}%</span>
+          <span style="font-weight:700;">${isAr ? "النتيجة" : "Score"}: ${item.risk_score}%</span>
           ${badgeHTML(item.level)}
         </div>
       </div>
@@ -455,8 +563,10 @@
 
   function triggerEmployeePrint() {
     const d = new Date();
-    document.getElementById("printEmployeeName").textContent =
-      `الموظف: ${currentUser.full_name} (@${currentUser.username}) — التاريخ: ${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+    const isAr = i18n.lang() === "ar";
+    document.getElementById("printEmployeeName").textContent = isAr
+      ? `الموظف: ${currentUser.full_name} (@${currentUser.username}) — التاريخ: ${d.toLocaleDateString()} ${d.toLocaleTimeString()}`
+      : `Employee: ${currentUser.full_name} (@${currentUser.username}) — Date: ${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
     window.print();
   }
 
@@ -476,7 +586,7 @@
     };
 
     if (Object.values(payload).some(v => v === null || v === undefined || (typeof v === "number" && isNaN(v)))) {
-      document.getElementById("formError").textContent = "يرجى تعبئة كافة الحقول بشكل صحيح.";
+      document.getElementById("formError").textContent = i18n.lang() === "ar" ? "يرجى تعبئة كافة الحقول بشكل صحيح." : "Please fill all fields correctly.";
       document.getElementById("formError").classList.add("show");
       return;
     }
@@ -509,7 +619,7 @@
 
       const updated = await res.json();
       displayDiagnosis(updated);
-      await loadUserHistory(); // refresh history list
+      await loadUserHistory(); // refresh history list & profile metrics
       alert(i18n.lang() === "ar" ? "تم تحديث حالتك وتشخيصك بنجاح!" : "Your assessment has been updated successfully!");
       document.getElementById("diagnosisResult").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
@@ -524,93 +634,97 @@
   // ── HR Wellness & Support Requests ──────────────────────────────
   async function loadEmployeeInterventions() {
     const listContainer = document.getElementById("portalIntervList");
-    const badgeContainer = document.getElementById("portalIntervBadgeContainer");
     if (!listContainer) return;
 
     try {
       const res = await fetch(`${API}/burnout-requests/employee/${currentUser.id}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const requests = await res.json();
-
-      const pendingCount = requests.filter(r => r.status === "pending").length;
-
-      // Update badge indicator
-      if (badgeContainer) {
-        if (pendingCount > 0) {
-          const isAr = i18n.lang() === "ar";
-          badgeContainer.innerHTML = `<span class="badge badge-high" style="font-weight:800; padding:.4rem .8rem; border-radius:8px; font-size:.85rem;">🔔 ${pendingCount} ${isAr ? "مبادرة تتطلب تأكيدك" : "Pending Action"}</span>`;
-        } else if (requests.length > 0) {
-          const isAr = i18n.lang() === "ar";
-          badgeContainer.innerHTML = `<span class="badge badge-low" style="font-weight:700; padding:.4rem .8rem; border-radius:8px; font-size:.82rem;">✅ ${isAr ? "جميع المبادرات مكتملة" : "All Acknowledged"}</span>`;
-        } else {
-          badgeContainer.innerHTML = "";
-        }
-      }
-
-      if (!requests || requests.length === 0) {
-        listContainer.innerHTML = `<p style="color:var(--muted); font-size:.9rem; text-align:center; padding:1rem;" data-i18n="portal_interv_empty">${i18n.t("portal_interv_empty")}</p>`;
-        return;
-      }
-
-      const typeMap = {
-        leave: { icon: "🏖️", en: "Take Leave / Vacation", ar: "أخذ إجازة / استراحة سنوية" },
-        reduce_hours: { icon: "⏱️", en: "Reduce Working Hours", ar: "تخفيف ساعات العمل اليومية" },
-        break: { icon: "☕", en: "Take a Break / Rest", ar: "استراحة واستجمام مؤقت" },
-      };
-
-      const isAr = i18n.lang() === "ar";
-      listContainer.innerHTML = requests.map(req => {
-        const typeInfo = typeMap[req.request_type] || { icon: "📌", en: req.request_type, ar: req.request_type };
-        const typeLabel = `${typeInfo.icon} ${isAr ? typeInfo.ar : typeInfo.en}`;
-        const isAccepted = req.status === "accepted";
-
-        const statusBadge = isAccepted
-          ? `<span class="status-badge-accepted"><span>✅</span> <span>${isAr ? "تم التأكيد والاستلام" : "Confirmed & Received"}</span></span>`
-          : `<span class="status-badge-pending"><span>⏳</span> <span>${isAr ? "مطلوب تأكيدك" : "Pending Confirmation"}</span></span>`;
-
-        return `
-          <div class="initiative-item-card ${isAccepted ? 'accepted' : 'pending'}">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
-              <div style="flex:1; min-width:260px;">
-                <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem; flex-wrap:wrap;">
-                  <span style="font-size:1.15rem;">${typeInfo.icon}</span>
-                  <strong style="font-size:1.05rem; color:var(--text);">${typeLabel}</strong>
-                  ${statusBadge}
-                </div>
-
-                <div class="initiative-details-box">
-                  ${req.details ? escapeHTML(req.details) : `<span style="color:var(--muted); font-style:italic;">${isAr ? "لا توجد ملاحظات إضافية" : "No additional notes provided"}</span>`}
-                </div>
-
-                <div style="font-size:0.82rem; color:var(--muted); display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                  <span>👤 ${isAr ? "المرسل" : "Sender"}: <strong>${escapeHTML(req.hr_name)}</strong></span>
-                  <span>&bull;</span>
-                  <span>📅 ${escapeHTML(req.created_at)}</span>
-                </div>
-              </div>
-
-              ${!isAccepted ? `
-                <div style="align-self:center;">
-                  <button type="button" class="btn btn-primary" onclick="acceptIntervention(${req.id})"
-                          style="padding:0.65rem 1.3rem; font-size:0.88rem; font-weight:700; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; box-shadow:0 2px 8px rgba(37,99,235,0.25);">
-                    <span>✅</span>
-                    <span data-i18n="portal_interv_action_btn">${i18n.t("portal_interv_action_btn")}</span>
-                  </button>
-                </div>
-              ` : `
-                <div class="initiative-confirmed-note">
-                  ✓ ${isAr ? "تم إشعار الـ HR باستلامك المبادرة" : "HR notified of confirmation"}
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      }).join("");
-
+      _cachedRequests = await res.json();
+      renderEmployeeInterventions();
     } catch (err) {
       console.warn("Could not load interventions for employee:", err);
-      listContainer.innerHTML = `<p style="color:var(--muted); font-size:.85rem; text-align:center;">Could not load requests.</p>`;
+      const isAr = i18n.lang() === "ar";
+      listContainer.innerHTML = `<p style="color:var(--muted); font-size:.85rem; text-align:center;">${isAr ? "تعذّر تحميل الطلبات." : "Could not load requests."}</p>`;
     }
+  }
+
+  function setIntervFilter(filter) {
+    _activeIntervFilter = filter || "all";
+    document.querySelectorAll(".portal-pill-btn[data-filter]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === _activeIntervFilter);
+    });
+    renderEmployeeInterventions();
+  }
+
+  function renderEmployeeInterventions() {
+    const listContainer = document.getElementById("portalIntervList");
+    const badgeContainer = document.getElementById("portalIntervBadgeContainer");
+    const navProfileBadge = document.getElementById("navProfileBadge");
+    if (!listContainer) return;
+
+    const requests = _cachedRequests || [];
+    const pendingCount = requests.filter(r => r.status === "pending").length;
+    const isAr = i18n.lang() === "ar";
+
+    // Update section badge and navbar pending badge
+    if (badgeContainer) {
+      if (pendingCount > 0) {
+        badgeContainer.innerHTML = `<span class="badge badge-high" style="font-weight:800; padding:.35rem .75rem; border-radius:999px; font-size:.8rem;">🔔 ${pendingCount} ${isAr ? "مبادرة تتطلب تأكيدك" : "Pending Action"}</span>`;
+      } else {
+        badgeContainer.innerHTML = "";
+      }
+    }
+
+    if (navProfileBadge) {
+      if (pendingCount > 0) {
+        navProfileBadge.textContent = pendingCount;
+        navProfileBadge.style.display = "inline-block";
+      } else {
+        navProfileBadge.style.display = "none";
+      }
+    }
+
+    const displayed = _activeIntervFilter === "all"
+      ? requests
+      : requests.filter(r => r.status === _activeIntervFilter);
+
+    if (!displayed || displayed.length === 0) {
+      listContainer.innerHTML = `<div class="portal-req-row" style="justify-content:center; color:var(--muted);" data-i18n="portal_interv_empty">${i18n.t("portal_interv_empty")}</div>`;
+      return;
+    }
+
+    const typeMap = {
+      leave: { en: "Take Leave / Vacation", ar: "أخذ إجازة / استراحة سنوية" },
+      reduce_hours: { en: "Reduce Working Hours", ar: "تخفيف ساعات العمل اليومية" },
+      break: { en: "Take a Break / Rest", ar: "استراحة واستجمام مؤقت" },
+    };
+
+    listContainer.innerHTML = displayed.map(req => {
+      const typeInfo = typeMap[req.request_type] || { en: req.request_type, ar: req.request_type };
+      const typeLabel = isAr ? typeInfo.ar : typeInfo.en;
+      const isAccepted = req.status === "accepted";
+
+      const actionHtml = isAccepted
+        ? `<span class="portal-pill-done">${isAr ? "تم التأكيد والاستلام" : "Confirmed & Received"}</span>`
+        : `<button type="button" class="btn btn-primary" onclick="acceptIntervention(${req.id})" style="height:36px; padding:0 1rem; font-size:.82rem; font-weight:700; border-radius:9px; cursor:pointer;">${i18n.t("portal_interv_action_btn")}</button>`;
+
+      return `
+        <div class="portal-req-row">
+          <div class="portal-req-body">
+            <h4 class="portal-req-title">${escapeHTML(typeLabel)}</h4>
+            ${req.details ? `<p class="portal-req-desc">${escapeHTML(req.details)}</p>` : ""}
+            <div class="portal-req-meta">
+              <span>${isAr ? "المرسل:" : "From:"} <strong>${escapeHTML(req.hr_name)}</strong></span>
+              <span>&bull;</span>
+              <span>${escapeHTML(req.created_at)}</span>
+            </div>
+          </div>
+          <div class="portal-req-actions">
+            ${actionHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   async function acceptIntervention(requestId) {
@@ -637,25 +751,27 @@
     }
   }
 
-  let _cachedLatest = null;
-  let _cachedHistory = [];
-
   document.addEventListener("langchange", () => {
-    loadEmployeeInterventions();
+    renderProfileInfo();
+    renderProfileWorkloadMetrics(_cachedLatest);
+    renderEmployeeInterventions();
     if (_cachedLatest) {
       displayDiagnosis(_cachedLatest);
+    } else {
+      renderUnassessedState();
     }
-    if (_cachedHistory.length >= 2) {
-      renderTrendChart(_cachedHistory);
+    if (_cachedHistory.length > 0) {
+      renderHistoryList(_cachedHistory);
     }
   });
 
   document.addEventListener("themechange", () => {
-    if (_cachedHistory.length >= 2) {
+    if (_activePortalTab === "assessment" && _cachedHistory.length >= 2) {
       renderTrendChart(_cachedHistory);
     }
   });
 
+  renderProfileInfo();
   loadUserHistory();
   loadEmployeeInterventions();
 </script>
